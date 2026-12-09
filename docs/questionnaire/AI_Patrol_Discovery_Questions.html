@@ -28,10 +28,13 @@
   .part-lead{color:var(--ink2); margin-bottom:6px}
   .who{font-size:12.5px; color:var(--ink3); margin-bottom:8px}
   h3{break-after:avoid; page-break-after:avoid; font-size:15.5px; color:var(--navy); margin:22px 0 4px; padding-left:10px; border-left:3px solid var(--c)}
-  .q{display:grid; grid-template-columns:44px 1fr; gap:8px; padding:10px 0; border-bottom:1px solid var(--line); break-inside:avoid}
+  .q{display:grid; grid-template-columns:44px 1fr; gap:8px; padding:11px 0; border-bottom:1px solid var(--line); break-inside:avoid}
   .q .n{font-weight:800; font-size:12.5px; color:var(--c); padding-top:2px}
-  .q h4{font-size:14.5px; color:var(--navy); margin-bottom:2px}
-  .q p{margin:0; color:var(--ink2); font-size:14px}
+  .q h4{font-size:14.5px; color:var(--navy); margin-bottom:3px}
+  .q p{margin:0; font-size:14px}
+  .q .ctx{color:var(--ink2); background:var(--bg2); border-radius:6px; padding:6px 10px; margin:2px 0 6px; font-size:13.3px}
+  .q .ctx b{color:var(--ink); font-weight:600}
+  .q .ask{color:var(--ink)}
   .q ul{margin:4px 0 0; padding-left:18px; font-size:14px}
   .q ul li{margin:2px 0}
   figure{margin:14px 0 6px; border:1px solid var(--line); border-radius:12px; padding:12px 12px 8px; break-inside:avoid; background:#fff}
@@ -57,15 +60,16 @@
 <div class="head">
   <div class="eyebrow">Appinventiv × DS Group · AI Patrol</div>
   <h1>Discovery questions for our joint planning</h1>
-  <div class="meta">Prepared by Appinventiv for discussion with DS Group · December 2026 · Confidential</div>
+  <div class="meta">Prepared by Appinventiv, as DS Group's technology partner for AI Patrol · December 2026 · Confidential</div>
 </div>
 
 <div class="intro">
-  <p>Thank you for sharing the AI Patrol RFP. The scope is clear: a duty dashboard, a guard app, escalation alerts and the Patrol Space-Time Prediction Overlay. What will decide how well it works is how the system behaves on a real night in the field: long stretches without signal, monsoon rain, guards who move at different speeds, and data that reaches HQ hours after it was recorded.</p>
-  <p>Before we finalise the architecture and plan, we'd like to understand your ground reality and your preferences in four areas. These are open questions. We expect most of them to be easier to answer in conversation than in writing, and we'd suggest one short session per area with the right people from your side.</p>
+  <p>As your technology partner for AI Patrol, Appinventiv will design, build and run the system set out in the RFP: the duty dashboard, the guard app, escalation alerts and the Patrol Space-Time Prediction Overlay (PSTPO).</p>
+  <p>The RFP tells us <i>what</i> the system must do. To build it so it holds up on a real night at your sites, we need some information that only your team has: long stretches without signal, guards on their own phones, monsoon rain, data that reaches HQ hours late. Each question below opens with a short note on why we are asking, often pointing to the RFP section it comes from, and what we will build with your answer.</p>
+  <p>We'd suggest going through these in one short working session per area, with the right people from your side.</p>
   <div class="map">
-    <div class="F"><b>Functional</b>How guards and admins work, offline and online</div>
-    <div class="T"><b>Technical</b>Cloud, edge hardware, connectivity, devices</div>
+    <div class="F"><b>Functional</b>How guards and admins will use the system, offline and online</div>
+    <div class="T"><b>Technical</b>Hosting, edge hardware, connectivity, phones</div>
     <div class="C"><b>Compliance</b>Encryption standards, map data, privacy, regulation</div>
     <div class="S"><b>Security</b>Tampering, insider risk, physical and access security</div>
   </div>
@@ -116,37 +120,53 @@
         <circle cx="452" cy="306" r="5.5" fill="#d64545"/><text x="452" y="325" text-anchor="middle">Sound of cutting heard</text>
       </g>
     </svg>
-<figcaption><b>One night in the field.</b> An ordinary night, with the moments where the system needs a clear rule. The questions below come from moments like these.</figcaption>
+<figcaption><b>One night in the field.</b> An ordinary night, with the moments where the system needs a clear rule. Most questions below come from moments like these.</figcaption>
 </figure>
 
 <!-- ================= FUNCTIONAL ================= -->
 <section class="part F pb">
   <div class="part-head"><span class="tag">F</span><h2>Functional</h2></div>
-  <p class="part-lead">How guards, supervisors and managers will actually use the system, especially when there is no network.</p>
-  <p class="who">Best discussed with: Security operations: DSHQ / MP Security GM, a Site Security Manager, a supervisor.</p>
+  <p class="part-lead">How guards, supervisors and managers will use the system day to day, especially when there is no network.</p>
+  <p class="who">Best discussed with: DSHQ / MP Security GM, a Site Security Manager and a supervisor.</p>
 
-  <h3>Guard flow: on shift and offline</h3>
-  <div class="q"><span class="n">F1</span><div><h4>Starting the shift</h4><p>Where and how do guards start their shift today? Is there a fall-in at a base camp? If a guard's phone hasn't received tonight's duty because there was no signal, what should happen?</p></div></div>
-  <div class="q"><span class="n">F2</span><div><h4>Check-ins without network</h4><p>Under tree cover at night, GPS can drift by tens of metres, and there may be no network at all. What should count as a valid check-in in that situation, and what should be treated as doubtful?</p></div></div>
+  <h3>The guard's shift</h3>
+  <div class="q"><span class="n">F1</span><div><h4>Where guards gather before and after the shift</h4>
+    <p class="ctx"><b>Why we ask:</b> Each guard's phone needs tonight's duty and route <i>before</i> the guard walks into areas with no network, and needs to upload the night's check-ins afterwards. If guards assemble at one point (a guard room, gate or base camp) at the start and end of the shift, we can make that the moment the phone loads the duty and uploads the night's data, for example over local Wi-Fi from a site server.</p>
+    <p class="ask">Do guards gather at a common point before and after their shift? Is there mobile signal or Wi-Fi there?</p></div></div>
+
+  <div class="q"><span class="n">F2</span><div><h4>How close counts as "at the waypoint"</h4>
+    <p class="ctx"><b>Why we ask:</b> The RFP (Section 5.a.ii) requires check-ins inside a geofence around each waypoint, and offline QR scans to be checked against the phone's GPS later. Under dense tree cover or in heavy rain, phone GPS can be off by 15–50 m at any time of day, so a guard standing at the waypoint can appear to be outside it. We need to set the geofence size, and a rule for when GPS is too weak to trust.</p>
+    <p class="ask">How large an area around each waypoint should count as being there? When GPS is weak and there is no network, should a QR scan on its own be accepted, or marked for the supervisor to review?</p></div></div>
   <figure><svg viewBox="0 0 760 250" role="img" aria-label="GPS accuracy under open sky versus under canopy at night">
       <text x="190" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14284b">Open sky</text>
-      <text x="570" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14284b">Under canopy, at night, in rain</text>
+      <text x="570" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14284b">Under dense canopy or in heavy rain</text>
       <circle cx="190" cy="120" r="45" fill="#e7f4f2" stroke="#0b6e69" stroke-width="2" stroke-dasharray="4 3"/>
       <circle cx="570" cy="120" r="45" fill="#e7f4f2" stroke="#0b6e69" stroke-width="2" stroke-dasharray="4 3"/>
       <g fill="#14284b"><rect x="185" y="115" width="10" height="10"/><rect x="565" y="115" width="10" height="10"/></g>
       <g fill="#257de0"><circle cx="184" cy="112" r="4"/><circle cx="196" cy="118" r="4"/><circle cx="188" cy="128" r="4"/><circle cx="199" cy="109" r="4"/><circle cx="180" cy="124" r="4"/><circle cx="193" cy="131" r="4"/><circle cx="203" cy="125" r="4"/><circle cx="177" cy="114" r="4"/></g>
       <g fill="#257de0"><circle cx="510" cy="90" r="4"/><circle cx="610" cy="50" r="4"/><circle cx="655" cy="130" r="4"/><circle cx="550" cy="180" r="4"/><circle cx="580" cy="115" r="4"/><circle cx="490" cy="160" r="4"/><circle cx="625" cy="175" r="4"/><circle cx="535" cy="45" r="4"/><circle cx="640" cy="80" r="4"/><circle cx="595" cy="155" r="4"/></g>
       <line x1="40" y1="232" x2="70" y2="232" stroke="#14284b" stroke-width="2"/><text x="76" y="236" font-size="10" fill="#4a5568">10 m</text>
-      <g font-size="11" fill="#18212f" text-anchor="middle"><text x="190" y="196">Fixes stay inside the check-in circle</text><text x="570" y="212">Fixes drift 15–50 m: an honest guard can look "absent"</text></g>
+      <g font-size="11" fill="#18212f" text-anchor="middle"><text x="190" y="196">Fixes stay inside the check-in circle</text><text x="570" y="212">Readings can drift 15–50 m: a guard at the waypoint can appear outside it</text></g>
       <g font-size="10.5" fill="#4a5568"><rect x="250" y="226" width="12" height="12" fill="#e7f4f2" stroke="#0b6e69" stroke-dasharray="3 2"/><text x="268" y="236">Check-in circle (geofence)</text><circle cx="436" cy="232" r="4" fill="#257de0"/><text x="446" y="236">GPS readings</text><rect x="540" y="227" width="10" height="10" fill="#14284b"/><text x="556" y="236">Waypoint</text></g>
-    </svg><figcaption><b>GPS is reliable but not always precise (illustrative).</b> The same waypoint under open sky and under canopy at night.</figcaption></figure>
-  <div class="q"><span class="n">F3</span><div><h4>QR codes and tags at waypoints</h4><p>Are QR plates (or any other markers) already installed at waypoints? Who installs and maintains them, and how do they hold up in rain and dust? Would you consider NFC tags, which work in the dark and cannot be photocopied?</p></div></div>
-  <div class="q"><span class="n">F4</span><div><h4>Breaks and pauses</h4><p>The RFP allows two long breaks per night. How long can each break be? How should dog rest, short comfort stops, illness or sheltering from heavy rain be handled once both breaks are used?</p></div></div>
-  <div class="q"><span class="n">F5</span><div><h4>When the phone fails mid-shift</h4><p>If a guard's phone dies, gets wet or is lost during the night, how should the rest of their patrol be recorded? Are power banks or spare phones available at site?</p></div></div>
-  <div class="q"><span class="n">F6</span><div><h4>Intruders and emergencies</h4><p>When a guard sees or hears an intruder, or is hurt, what should they be able to do from the app? Who should be informed, and who responds? Do guards carry radios today?</p></div></div>
-  <div class="q"><span class="n">F7</span><div><h4>End of shift</h4><p>Do guards return to a base camp at 6 AM before going home? That is usually the most reliable moment to upload the whole night's data.</p></div></div>
+    </svg><figcaption><b>Phone GPS is reliable but not always precise (illustrative).</b> Readings at the same waypoint in open ground and under dense canopy.</figcaption></figure>
 
-  <h3>Admin flow: rosters and changes</h3>
+  <div class="q"><span class="n">F3</span><div><h4>QR plates at waypoints</h4>
+    <p class="ctx"><b>Why we ask:</b> The RFP mixes GPS and QR check-ins at random. That needs a plate at every waypoint that can be read at night, in rain and dust, for years. We need to plan their installation and upkeep. NFC tags are another option: they work in the dark without the camera flash and can't be photocopied, but not every personal phone can read them.</p>
+    <p class="ask">Are QR plates already installed? Roughly how many waypoints are there across the five sites? Who will install and maintain the plates? Would you consider NFC tags at some waypoints?</p></div></div>
+
+  <div class="q"><span class="n">F4</span><div><h4>Stops other than the two long breaks</h4>
+    <p class="ctx"><b>Why we ask:</b> The RFP allows two long breaks a night (meal and rest) without alerts. Any other stop longer than the allowed time between waypoints will be counted as "Hiding at outlet" and escalated. In practice guards also stop for legitimate reasons: a dog handler resting the dog, a toilet break, feeling unwell, or sheltering from heavy rain. If these aren't defined, supervisors will get alerts for them every night. We need to know which stops are legitimate so we can build the alert rules correctly.</p>
+    <p class="ask">Besides the two long breaks, which stops should be allowed without an alert, and for how long? Should a guard record the reason, and should a supervisor approve stops beyond the two breaks?</p></div></div>
+
+  <div class="q"><span class="n">F5</span><div><h4>When a guard's phone dies mid-shift</h4>
+    <p class="ctx"><b>Why we ask:</b> Guards will use their own phones, so battery life depends on each phone's age and on personal use during the day. We will design the app to stay within the RFP's battery limit, but some phones will still die before 6 AM. Everything recorded up to that point stays on the phone and uploads once it is charged. From then on, the dashboard sees missed check-ins and will raise alerts. We need your rule for how a dead phone should be treated.</p>
+    <p class="ask">When a phone goes silent and its last reading showed low battery, should it count as missed check-ins, or as "device off" for the supervisor to follow up? Can a guard continue the night by logging in on a colleague's or supervisor's phone? Is there anywhere at site where guards could charge during the shift?</p></div></div>
+
+  <div class="q"><span class="n">F6</span><div><h4>Reporting an intruder or an emergency</h4>
+    <p class="ctx"><b>Why we ask:</b> The RFP covers guards' check-ins and the alerts about their behaviour, but has no flow for a guard reporting an intruder or calling for help. If it's wanted, we will design a quick, silent alert that works offline: it goes out as soon as there is signal, or by SMS if only basic signal exists.</p>
+    <p class="ask">Should guards be able to raise an intruder alert or SOS from the app? Who should receive it, and who responds? Do guards carry radios today, so that the app should support rather than replace them?</p></div></div>
+
+  <h3>The admin's work: rosters and changes</h3>
   <figure><svg viewBox="0 0 760 150" role="img" aria-label="The roster's journey from manager to guard, with failure points and three options">
       <g font-size="11.5" font-weight="700" fill="#14284b" text-anchor="middle">
         <rect x="14" y="30" width="150" height="56" rx="10" fill="#f4f1fd" stroke="#6a4ce2"/><text x="89" y="54">Site manager</text>
@@ -154,21 +174,39 @@
         <rect x="402" y="30" width="150" height="56" rx="10" fill="#ecf7f6" stroke="#0b6e69"/><text x="477" y="54">Base camp</text>
         <rect x="596" y="30" width="150" height="56" rx="10" fill="#eef5fd" stroke="#257de0"/><text x="671" y="54">Guard's phone</text>
       </g>
-      <g font-size="10" fill="#4a5568" text-anchor="middle"><text x="89" y="72">saves roster offline</text><text x="283" y="72">stores &amp; forwards</text><text x="477" y="72">holds for the site</text><text x="671" y="72">needs it by 6 PM</text></g>
+      <g font-size="10" fill="#4a5568" text-anchor="middle"><text x="89" y="72">creates the roster</text><text x="283" y="72">stores &amp; forwards</text><text x="477" y="72">holds for the site</text><text x="671" y="72">needs it by 6 PM</text></g>
       <g stroke="#14284b" stroke-width="2" marker-end="url(#ar)"><line x1="164" y1="58" x2="204" y2="58"/><line x1="358" y1="58" x2="398" y2="58"/><line x1="552" y1="58" x2="592" y2="58"/></g>
       <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#14284b"/></marker></defs>
       <g font-size="10" fill="#b42318" text-anchor="middle">
-        <circle cx="184" cy="104" r="9" fill="#fdf1f0" stroke="#d64545"/><text x="184" y="108" font-weight="700">!</text><text x="184" y="126">Laptop offline</text><text x="184" y="139">all evening</text>
+        <circle cx="184" cy="104" r="9" fill="#fdf1f0" stroke="#d64545"/><text x="184" y="108" font-weight="700">!</text><text x="184" y="126">Manager’s computer</text><text x="184" y="139">has no internet</text>
         <circle cx="378" cy="104" r="9" fill="#fdf1f0" stroke="#d64545"/><text x="378" y="108" font-weight="700">!</text><text x="378" y="126">Site has no</text><text x="378" y="139">internet today</text>
         <circle cx="572" cy="104" r="9" fill="#fdf1f0" stroke="#d64545"/><text x="572" y="108" font-weight="700">!</text><text x="572" y="126">Guard already</text><text x="572" y="139">in a dead zone</text>
       </g>
-    </svg><figcaption><b>The roster's journey.</b> A duty created at a desk passes through several places where it can be held up before it reaches a guard in the field.</figcaption></figure>
-  <div class="q"><span class="n">F8</span><div><h4>Planning duties</h4><p>Who plans duties at each site, how far in advance (daily, weekly, monthly), and in what format? Could you share a sample roster sheet?</p></div></div>
-  <div class="q"><span class="n">F9</span><div><h4>The Site Manager's working conditions</h4><p>Where do Site Security Managers work from, and how reliable is their connection? Which of their tasks must keep working when they are offline?</p></div></div>
-  <div class="q"><span class="n">F10</span><div><h4>Last-minute changes</h4><p>When a guard is absent at 6 PM, or two guards want to swap beats, who decides today and how is it communicated? How should that work if the guard is already out of network?</p></div></div>
-  <div class="q"><span class="n">F11</span><div><h4>Conflicting edits</h4><p>The RFP gives the example of two admins, both offline, assigning the same guard to different sectors. How do you see this being settled: by seniority, by the most recent change, or by someone reviewing it?</p></div></div>
-  <div class="q"><span class="n">F12</span><div><h4>Land, beats and waypoints</h4><p>When land is bought or sold, or a waypoint moves, who updates the master data and who approves the change?</p></div></div>
-  <div class="q"><span class="n">F13</span><div><h4>Joining and leaving</h4><p>Are guards employed by DS or through a security agency? How quickly must a new guard be active, and what should happen to a departing guard's access?</p></div></div>
+    </svg><figcaption><b>The roster's journey.</b> The RFP (Section 12.c) requires the dashboard to work offline. A roster created while the manager's computer has no internet stays on that computer until it reconnects. It then has to reach the guard's phone before the guard goes out of network.</figcaption></figure>
+
+  <div class="q"><span class="n">F7</span><div><h4>How duties are planned today</h4>
+    <p class="ctx"><b>Why we ask:</b> We will build the roster screens and the spreadsheet upload (RFP Section 9.b) around your current process, so managers don't have to change how they plan.</p>
+    <p class="ask">Who plans duties at each site, how far ahead, and in what format? Could you share a sample roster sheet?</p></div></div>
+
+  <div class="q"><span class="n">F8</span><div><h4>Where Site Security Managers work from</h4>
+    <p class="ctx"><b>Why we ask:</b> The RFP requires the dashboard to work without internet and to sync later. Knowing where managers actually work, and how often they are without internet, tells us which functions must work offline (creating duties, for example) and which can stay online-only (analytics, for example).</p>
+    <p class="ask">Where do Site Security Managers work from, and how reliable is the internet there? Which of their tasks must keep working when they are offline?</p></div></div>
+
+  <div class="q"><span class="n">F9</span><div><h4>Changes after a guard has gone out of network</h4>
+    <p class="ctx"><b>Why we ask:</b> If a duty changes after a guard has walked into an area without signal (an absent colleague, a swap), the guard's phone still shows the old duty, and the system will judge the guard against the new one. We need to know how changes are passed on in the field.</p>
+    <p class="ask">How are last-minute changes communicated today? Should supervisors be able to assign or change a guard's duty from their own phone in the field?</p></div></div>
+
+  <div class="q"><span class="n">F10</span><div><h4>Two admins changing the same duty while offline</h4>
+    <p class="ctx"><b>Why we ask:</b> RFP Section 12.e asks how the system should handle this exact case: one admin moves a guard to "Sector Alpha" and another moves the same guard to "Sector Bravo", both while offline. The right answer depends on your chain of command.</p>
+    <p class="ask">When this happens, whose change should stand: the more senior person's, the most recent, or should both be held for someone to decide?</p></div></div>
+
+  <div class="q"><span class="n">F11</span><div><h4>Changes to land, beats and waypoints</h4>
+    <p class="ctx"><b>Why we ask:</b> Every check-in and alert is measured against the beat and waypoint master data. Phones that are offline keep the old version until they sync, so changes need an owner and an effective date.</p>
+    <p class="ask">Who will update beats and waypoints when land is bought or sold? Who approves it, and how much notice is given before a change takes effect?</p></div></div>
+
+  <div class="q"><span class="n">F12</span><div><h4>Guards joining and leaving</h4>
+    <p class="ctx"><b>Why we ask:</b> On personal phones, we have to set up access for new guards and remove it when they leave, even if their phone is offline at the time.</p>
+    <p class="ask">Are guards employed by DS or through a security agency? Who will register new guards, how quickly must they be active, and who tells us when someone leaves?</p></div></div>
 
   <h3>Pace, travel modes and guard types</h3>
   <figure><svg viewBox="0 0 760 260" role="img" aria-label="Illustrative speed ranges by mode of travel">
@@ -187,15 +225,32 @@
       <g font-size="10" fill="#4a5568"><text x="258" y="52">2–4</text><text x="284" y="88">3–6</text><text x="414" y="124">8–16</text><text x="560" y="144" text-anchor="middle">15–35</text><text x="650" y="196" text-anchor="end">vehicle or fake GPS</text></g>
       <g font-size="10.5" fill="#4a5568" text-anchor="middle"><text x="200" y="224">0</text><text x="265" y="224">5</text><text x="330" y="224">10</text><text x="395" y="224">15</text><text x="460" y="224">20</text><text x="525" y="224">25</text><text x="590" y="224">30</text><text x="655" y="224">35</text><text x="720" y="224">40</text></g>
       <text x="460" y="246" font-size="11" text-anchor="middle" fill="#14284b">Speed on farm tracks at night (km/h): illustrative ranges, to be measured per beat in the pilot</text>
-    </svg><figcaption><b>Speeds overlap between travel modes (illustrative ranges).</b> Expected inter-waypoint times sit behind every "late" alert, so they need to reflect real conditions.</figcaption></figure>
-  <div class="q"><span class="n">F14</span><div><h4>Expected travel times</h4><p>How were the inter-waypoint times for walking, bicycle and motorcycle set? Are they measured per beat, or estimated?</p></div></div>
-  <div class="q"><span class="n">F15</span><div><h4>What changes the pace</h4><p>Should expected times differ for dog handlers and armed guards, in the monsoon or in peak heat, or later in the night when guards are tired?</p></div></div>
-  <div class="q"><span class="n">F16</span><div><h4>Changing mode</h4><p>How should a mid-trip change be handled, for example a puncture or running out of fuel? And what if a guard declares "walking" but actually rides?</p></div></div>
-  <div class="q"><span class="n">F17</span><div><h4>Routes on the ground</h4><p>Are all waypoints on the boundary? Are there tracks that become impassable in the rains, locked gates, or one-way stretches? When several guards patrol neighbouring beats, should their routes be coordinated?</p></div></div>
-  <div class="q"><span class="n">F18</span><div><h4>Different roles</h4><p>How do duties and rules differ between guards, dog handlers, gunmen, supervisors and JCOs? Are any beats patrolled in pairs?</p></div></div>
+    </svg><figcaption><b>Speeds overlap between travel modes (illustrative ranges).</b> Every "late" alert compares the guard against an expected time for their mode of travel.</figcaption></figure>
 
-  <h3>Alerts, escalation and prediction</h3>
-  <div class="q"><span class="n">F19</span><div><h4>Alerts when a site is cut off</h4><p>WhatsApp alerts depend on internet access. When a site has no connection, how should urgent information reach supervisors? Are SMS, radio or sirens used today?</p></div></div>
+  <div class="q"><span class="n">F13</span><div><h4>Expected time between waypoints</h4>
+    <p class="ctx"><b>Why we ask:</b> The RFP (Section 5.c) fixes one time per mode (walk, bicycle, motorcycle) for each pair of waypoints in the master data. Every late and hiding alert is calculated from these numbers, so if they are off, the alerts will be off too.</p>
+    <p class="ask">Have these times been measured on the ground for each beat, or estimated? Could the first weeks of the pilot be used to measure them before alerts are switched on?</p></div></div>
+
+  <div class="q"><span class="n">F14</span><div><h4>What changes a guard's pace</h4>
+    <p class="ctx"><b>Why we ask:</b> One fixed time per mode will produce false late alerts whenever conditions differ from the norm.</p>
+    <p class="ask">Should the allowed times differ by role (dog handler, gunman), by season (monsoon mud, summer heat), or by time of night?</p></div></div>
+
+  <div class="q"><span class="n">F15</span><div><h4>Mode of travel during a trip</h4>
+    <p class="ctx"><b>Why we ask:</b> The allowed time depends on the mode the guard selects, so the mode affects every alert. The RFP lets guards change mode only between trips.</p>
+    <p class="ask">How should a mid-trip change be handled, for example a puncture or an empty fuel tank? If the phone shows a guard moving faster than their declared mode allows (declared walking, actually riding), should that be flagged?</p></div></div>
+
+  <div class="q"><span class="n">F16</span><div><h4>Paths between waypoints</h4>
+    <p class="ctx"><b>Why we ask:</b> The RFP's route randomiser must vary the order of waypoints, complete all of them, and keep the guard on the boundary at least 85% of the time. To do that, it needs the real paths between waypoints, not just their coordinates. Otherwise a "random" order may send a guard zig-zagging through the interior.</p>
+    <p class="ask">Are all waypoints on the boundary? Are there stretches that become impassable in the rains, locked gates or one-way tracks? Are track maps available, or should we map the paths during the pilot?</p></div></div>
+
+  <div class="q"><span class="n">F17</span><div><h4>Rules for each type of guard</h4>
+    <p class="ctx"><b>Why we ask:</b> The RFP lists several categories (guard, dog handler, gunman, supervisor, JCO), but the patrol and alert rules are written for foot guards.</p>
+    <p class="ask">How do duties and alert rules differ for each role? Are any beats patrolled in pairs? Do supervisors check in at waypoints themselves?</p></div></div>
+
+  <h3>Alerts and escalation</h3>
+  <div class="q"><span class="n">F18</span><div><h4>Alerts when there is no data network</h4>
+    <p class="ctx"><b>Why we ask:</b> The RFP sends alerts by WhatsApp, which needs internet both at the server and on the supervisor's phone. At night supervisors are often in the same dead zones as their guards, so an alert can sit undelivered for hours.</p>
+    <p class="ask">How should urgent alerts reach supervisors when there is no data network? Is there usually basic signal for SMS? Are radios or sirens available at the guard room?</p></div></div>
   <figure><svg viewBox="0 0 760 210" role="img" aria-label="Events that happened during the night reach the server only at 5:40 AM">
       <g font-size="10.5" fill="#4a5568" text-anchor="middle"><text x="80" y="24">10 PM</text><text x="160" y="24">11</text><text x="240" y="24">12 AM</text><text x="320" y="24">1</text><text x="400" y="24">2</text><text x="480" y="24">3</text><text x="560" y="24">4</text><text x="640" y="24">5</text><text x="720" y="24">6 AM</text></g>
       <g stroke="#e2e7ef"><line x1="80" y1="32" x2="80" y2="170"/><line x1="160" y1="32" x2="160" y2="170"/><line x1="240" y1="32" x2="240" y2="170"/><line x1="320" y1="32" x2="320" y2="170"/><line x1="400" y1="32" x2="400" y2="170"/><line x1="480" y1="32" x2="480" y2="170"/><line x1="560" y1="32" x2="560" y2="170"/><line x1="640" y1="32" x2="640" y2="170"/><line x1="720" y1="32" x2="720" y2="170"/></g>
@@ -206,25 +261,53 @@
       <g font-size="10" fill="#18212f" text-anchor="middle"><text x="173" y="46">11:10 late</text><text x="293" y="46">12:40 missed</text><text x="387" y="46">1:50 late</text><text x="452" y="46">2:30 missed</text></g>
       <circle cx="693" cy="150" r="8" fill="#14284b"/><text x="693" y="182" font-size="10.5" text-anchor="middle" fill="#14284b">5:40 AM: all four arrive together</text>
       <text x="380" y="202" font-size="11" text-anchor="middle" fill="#b42318" font-weight="600">Should a lateness at 11:10 PM still escalate at 5:40 AM, and count toward tonight's thresholds?</text>
-    </svg><figcaption><b>When it happened vs when HQ found out.</b> Data from dead zones often arrives in one batch, hours later.</figcaption></figure>
-  <div class="q"><span class="n">F20</span><div><h4>Late-arriving information</h4><p>When a lateness from 11 PM only reaches HQ at 5:40 AM, should it still trigger an escalation, appear in the morning report, or both?</p></div></div>
-  <div class="q"><span class="n">F21</span><div><h4>Walking through the escalation rules</h4><p>Some threshold ranges in the RFP overlap (for example "up to 2–3" and "4–8"). Could we go through the rule table together to confirm the exact boundaries, and whether counts are per guard or per beat?</p></div></div>
-  <div class="q"><span class="n">F22</span><div><h4>Recipients who can't be reached</h4><p>Supervisors are often out of signal too. Should alerts be acknowledged, and move up a level if nobody responds? Who covers when someone is on leave?</p></div></div>
-  <div class="q"><span class="n">F23</span><div><h4>Rainy nights</h4><p>On nights of heavy rain, sheltering will look like "hiding" to the system. How would you like those nights treated?</p></div></div>
-  <div class="q"><span class="n">F24</span><div><h4>How the data will be used with guards</h4><p>Will patrol data feed attendance, pay or disciplinary decisions? How do you plan to introduce the system to guards and supervisors?</p></div></div>
-  <div class="q"><span class="n">F25</span><div><h4>History and theft patterns</h4><p>Are past incident records or patrol registers available? What patterns have you seen: daytime scouting, trees cut over two nights, entry and exit routes, insider involvement?</p></div></div>
-  <div class="q"><span class="n">F26</span><div><h4>Acting on a predicted gap</h4><p>When the system predicts a gap at 2 AM, who acts, who approves, and what responses are available (QRT, re-routing a guard, alarms)?</p></div></div>
-  <div class="q"><span class="n">F27</span><div><h4>Drones and alarms</h4><p>Do you own drones today, or plan to work with a partner? Do you have certified pilots? What do you expect the system to produce for a flight plan in Phase 1? What alarm hardware exists at buildings today?</p></div></div>
-  <div class="q"><span class="n">F28</span><div><h4>Others on the land at night</h4><p>Apart from security, who is legitimately on the land at night: irrigation staff, workers, villagers using paths, Forest Department visits?</p></div></div>
+    </svg><figcaption><b>When it happened vs when HQ found out.</b> Data from dead zones often arrives in one batch, hours after it was recorded.</figcaption></figure>
+
+  <div class="q"><span class="n">F19</span><div><h4>Alerts about events that happened hours ago</h4>
+    <p class="ctx"><b>Why we ask:</b> The RFP's hourly WhatsApp summaries and per-night thresholds assume data arrives as it happens. When a lateness from 11 PM only reaches the server at 5:40 AM, we need a rule for what happens to it.</p>
+    <p class="ask">Should late-arriving events still trigger escalation messages, appear only in the morning report, or both? At what time should a night's counts be treated as final?</p></div></div>
+
+  <div class="q"><span class="n">F20</span><div><h4>Exact escalation thresholds</h4>
+    <p class="ctx"><b>Why we ask:</b> We will encode the thresholds exactly as written, but a few ranges in Section 5.d overlap or leave gaps, for example "up to 2–3 times" and "4–8 times".</p>
+    <p class="ask">Could we go through the rule table together to confirm each boundary, and whether counts are per guard, per beat or per site?</p></div></div>
+
+  <div class="q"><span class="n">F21</span><div><h4>When nobody sees the alert</h4>
+    <p class="ctx"><b>Why we ask:</b> The RFP defines who receives each alert, but not what happens if they don't see it, or are on leave.</p>
+    <p class="ask">Should recipients acknowledge alerts, with the alert moving up a level if nobody does? Who covers for someone on leave?</p></div></div>
+
+  <div class="q"><span class="n">F22</span><div><h4>Nights of heavy rain</h4>
+    <p class="ctx"><b>Why we ask:</b> In heavy rain, guards take shelter, and GPS and network both get worse. Without a rule, the system will read this as hiding and skipping, and send a burst of alerts.</p>
+    <p class="ask">Should a manager be able to mark a period as weather-disrupted? What should still raise alerts during it?</p></div></div>
+
+  <div class="q"><span class="n">F23</span><div><h4>How patrol records will be used</h4>
+    <p class="ctx"><b>Why we ask:</b> If records feed attendance, pay or disciplinary decisions, we need to build tamper-evident records and a way for supervisors to note valid reasons (illness, flooding) against an alert.</p>
+    <p class="ask">Will patrol data be used for attendance, pay or discipline? How will the system be introduced to guards and supervisors?</p></div></div>
+
+  <h3>Prediction, drones and alarms</h3>
+  <div class="q"><span class="n">F24</span><div><h4>Past incidents and patrol records</h4>
+    <p class="ctx"><b>Why we ask:</b> The prediction engine behind the PSTPO learns from past patrol and incident data. The pilot alone provides about eight weeks of data from one block, so history from your sites will improve early predictions considerably.</p>
+    <p class="ask">Are past patrol registers or incident records available, on paper or digitally? What theft patterns have you seen: time of night, entry and exit points, trees cut over two nights, insider involvement?</p></div></div>
+
+  <div class="q"><span class="n">F25</span><div><h4>Acting on a predicted gap at night</h4>
+    <p class="ctx"><b>Why we ask:</b> Annex 1 requires a person to approve any AI-suggested change to field deployment. We need to know whom the approval request goes to at 2 AM, and what actions they can take.</p>
+    <p class="ask">Who should approve, and what responses are available: a quick reaction team, re-routing a guard, alarms?</p></div></div>
+
+  <div class="q"><span class="n">F26</span><div><h4>Drone flight plans and alarms</h4>
+    <p class="ctx"><b>Why we ask:</b> Section 5.e.v asks the system to prepare drone flight-plan data (Digital Sky / ATC format) for predicted gaps, and to trigger alarms at nearby buildings. To build these, we need to know what exists on your side.</p>
+    <p class="ask">Do you own drones today, or plan to use a partner? Which flight-plan format do they need? What alarm hardware exists at buildings, and how is it switched on?</p></div></div>
+
+  <div class="q"><span class="n">F27</span><div><h4>Other people on the land at night</h4>
+    <p class="ctx"><b>Why we ask:</b> A guard who stops to check an irrigation worker or a villager will look like loitering. Future cameras will also flag these people as intruders.</p>
+    <p class="ask">Apart from security, who is legitimately on the land at night: irrigation staff, workers, villagers using paths, Forest Department visits?</p></div></div>
 </section>
 
 <!-- ================= TECHNICAL ================= -->
 <section class="part T pb">
   <div class="part-head"><span class="tag">T</span><h2>Technical</h2></div>
-  <p class="part-lead">Where the system runs, what hardware is already on the ground, and how data moves when connectivity comes and goes.</p>
+  <p class="part-lead">Where the system will run, what hardware is already on the ground, and how data moves when connectivity comes and goes.</p>
   <p class="who">Best discussed with: DS IT (infrastructure, AWS, Oracle / Snowflake), plus someone who knows the sites' equipment.</p>
 
-  <h3>Cloud and central system</h3>
+  <h3>Hosting and the central system</h3>
   <figure><svg viewBox="0 0 760 235" role="img" aria-label="Three tiers: guard phone, base camp, DS cloud, with the links that can break">
       <rect x="20" y="40" width="190" height="100" rx="12" fill="#eef5fd" stroke="#257de0" stroke-width="1.5"/>
       <text x="115" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#14284b">Guard's phone</text>
@@ -246,7 +329,7 @@
       <path d="M115,140 C115,205 645,205 645,140" fill="none" stroke="#d64545" stroke-width="2" stroke-dasharray="5 4"/>
       <text x="380" y="196" text-anchor="middle" font-size="10.5" fill="#b42318">Direct 4G from the field: absent in dead zones, often for hours</text>
       <text x="380" y="222" text-anchor="middle" font-size="11" fill="#14284b" font-weight="600">Any of these links can be down at any time. Each tier must keep working and catch up later.</text>
-    </svg><figcaption><b>Three tiers, three links that can break.</b> Phones and site equipment must keep working on their own. A central tier still brings all five sites together for HQ.</figcaption></figure>
+    </svg><figcaption><b>Three tiers, any link can break.</b> Phones and site servers must keep working on their own. A central system still brings all five sites together for HQ.</figcaption></figure>
   <figure><svg viewBox="0 0 760 290" role="img" aria-label="Three hosting options for the central tier, each with optional base camps and phones">
       <defs><marker id="ar6" markerWidth="8" markerHeight="8" refX="4" refY="7" orient="auto"><path d="M0,0 L8,0 L4,8 Z" fill="#9aa4b2"/></marker></defs>
       <g font-size="12.5" font-weight="700" fill="#14284b" text-anchor="middle"><text x="128" y="20">A · DS AWS account</text><text x="380" y="20">B · DS data centre</text><text x="632" y="20">C · Hybrid</text></g>
@@ -276,19 +359,45 @@
         <text x="632" y="244">Common in practice; needs a secure</text><text x="632" y="259">link and clear ownership of each part</text>
       </g>
       <text x="380" y="283" text-anchor="middle" font-size="11" font-weight="600" fill="#14284b">In every option, phones and base camps keep working offline. The central tier is where HQ sees all five sites together.</text>
-    </svg><figcaption><b>Where the central tier could live.</b> The RFP mentions both DS servers (Section 12) and DS's AWS account (Annex 6).</figcaption></figure>
-  <div class="q"><span class="n">T1</span><div><h4>Hosting</h4><p>Should the central system run in your AWS account, on DS servers, or split between the two? Who will operate it day to day?</p></div></div>
-  <div class="q"><span class="n">T2</span><div><h4>AWS details</h4><p>If AWS: which region? Should we use a dedicated account or an existing EKS cluster? Which security guardrails and environments are required, and who is billed?</p></div></div>
-  <div class="q"><span class="n">T3</span><div><h4>On-premise details</h4><p>If DS servers: where are the data centre and the backup site? What platform runs there (virtual machines or Kubernetes)? Is there spare capacity, and how good is the internet link?</p></div></div>
-  <div class="q"><span class="n">T4</span><div><h4>Oracle, MySQL and Snowflake</h4><p>Which versions do you run, and where? May we write to Oracle, or only read from it? How may we connect? Who covers Snowflake compute used by the system?</p></div></div>
+    </svg><figcaption><b>Where the central system could run.</b> The RFP mentions both DS servers (Section 12) and DS's AWS account (Annex 6).</figcaption></figure>
+
+  <div class="q"><span class="n">T1</span><div><h4>Where the central system runs</h4>
+    <p class="ctx"><b>Why we ask:</b> Even with servers at the sites, HQ needs one central system where all five sites come together: the HQ dashboards, cross-site alert counts, the prediction engine and the link to Oracle and Snowflake. Section 12 says on-premise on DS servers; Annex 6 says DS's AWS account (EKS). We'll design for whichever you confirm.</p>
+    <p class="ask">Should the central system run in your AWS account, on DS servers, or across both? Who will operate it day to day?</p></div></div>
+
+  <div class="q"><span class="n">T2</span><div><h4>AWS details</h4>
+    <p class="ctx"><b>Why we ask:</b> To set up environments, security rules and cost estimates inside your account.</p>
+    <p class="ask">Which region? A dedicated account, or an existing EKS cluster? Which security guardrails and environments (test, production, disaster recovery) are required, and who is billed?</p></div></div>
+
+  <div class="q"><span class="n">T3</span><div><h4>On-premise details</h4>
+    <p class="ctx"><b>Why we ask:</b> If any part runs on DS servers, we need to size it against what you already have.</p>
+    <p class="ask">Where are the data centre and backup site? What platform runs there (virtual machines, Kubernetes)? Is there spare capacity, and how good is the internet link?</p></div></div>
+
+  <div class="q"><span class="n">T4</span><div><h4>Oracle, MySQL and Snowflake</h4>
+    <p class="ctx"><b>Why we ask:</b> Annex 6 makes Oracle / MySQL the master record for personnel, geofences and site hierarchy, and Snowflake the home for history and AI. We need to know how we may connect to them.</p>
+    <p class="ask">Which versions run, and where? May we write to Oracle, or only read from it? Which connection methods are allowed? Who pays for the Snowflake usage this system creates?</p></div></div>
 
   <h3>Edge hardware at the sites</h3>
-  <div class="q"><span class="n">T5</span><div><h4>What is already installed</h4><p>We understand some edge hardware, possibly Raspberry Pi units, may already be in place. For each unit:</p>
+  <div class="q"><span class="n">T5</span><div><h4>Hardware already installed</h4>
+    <p class="ctx"><b>Why we ask:</b> We understand some edge hardware, possibly Raspberry Pi units, may already be at the sites. If so, we'd rather design around it than replace it.</p>
+    <p class="ask">For the units already installed:</p>
     <ul><li>How many, and at which sites and locations?</li><li>Which model, memory and storage (SD card or SSD)?</li><li>What do they run today, who set them up, and who manages them?</li><li>How are they powered, housed and connected?</li></ul></div></div>
-  <div class="q"><span class="n">T6</span><div><h4>Reuse or new hardware</h4><p>Should AI Patrol reuse the existing units, or is new hardware expected? If new, who will provide it: DS Group or Appinventiv?</p></div></div>
-  <div class="q"><span class="n">T7</span><div><h4>How many, and where</h4><p>Do you see one unit per site, per land block, or at specific points along beats? Is there a guarded building with power at each site where equipment can sit?</p></div></div>
-  <div class="q"><span class="n">T8</span><div><h4>Looking after the hardware</h4><p>Who installs, maintains and replaces units in the field? Are spares kept? Is remote access to the units possible today?</p></div></div>
-  <div class="q"><span class="n">T9</span><div><h4>Power and environment</h4><p>What power is available at each location (mains, generator, solar), and for how many hours? How do equipment rooms cope with 45 °C summers and the monsoon?</p></div></div>
+
+  <div class="q"><span class="n">T6</span><div><h4>Reuse, or new hardware, and who provides it</h4>
+    <p class="ctx"><b>Why we ask:</b> Hardware changes the cost and the plan. Raspberry Pi units suit light work. They need care where power is unreliable (SD cards can corrupt when power is cut), and they have no built-in secure chip for storing encryption keys. So we need to know whether existing units will carry AI Patrol, and who buys any new ones.</p>
+    <p class="ask">Should AI Patrol use the existing units, or is new hardware expected? If new, will DS Group or Appinventiv provide it?</p></div></div>
+
+  <div class="q"><span class="n">T7</span><div><h4>How many units, and where</h4>
+    <p class="ctx"><b>Why we ask:</b> A site server's Wi-Fi typically reaches the guard room and its surroundings, not the whole plantation. Where the units sit decides what they can do: sync phones at shift start and end, run local alerts, or cover the beats themselves.</p>
+    <p class="ask">Do you see one unit per site, per land block, or at points along the beats? Is there a guarded building with power at each site?</p></div></div>
+
+  <div class="q"><span class="n">T8</span><div><h4>Looking after the hardware</h4>
+    <p class="ctx"><b>Why we ask:</b> Units in remote sites need someone to install, fix and replace them, often in heat or rain. The RFP's support levels have to match who that is.</p>
+    <p class="ask">Who will install, maintain and replace units? Are spares kept at site? Is remote access to the units possible?</p></div></div>
+
+  <div class="q"><span class="n">T9</span><div><h4>Power and conditions</h4>
+    <p class="ctx"><b>Why we ask:</b> To choose enclosures, backup power and how the units shut down safely.</p>
+    <p class="ask">What power is available at each location (mains, generator, solar), and for how many hours a day? How warm or damp do equipment rooms get in summer and the monsoon?</p></div></div>
 
   <h3>Connectivity, rain and offline processing</h3>
   <figure><svg viewBox="0 0 760 285" role="img" aria-label="Illustrative signal coverage map of one beat">
@@ -325,62 +434,139 @@
       <text x="560" y="195" font-size="10.5" fill="#718096">comes from walking each beat at</text>
       <text x="560" y="210" font-size="10.5" fill="#718096">night with a signal logger.</text>
       <text x="280" y="270" font-size="11" text-anchor="middle" fill="#14284b" font-weight="600">On this beat, W2 and W4 sit in dead zones: check-ins there are always offline.</text>
-    </svg><figcaption><b>What a coverage map looks like (illustrative).</b> Measured coverage per beat shows where offline operation is normal and where live data is realistic.</figcaption></figure>
-  <div class="q"><span class="n">T10</span><div><h4>Coverage today</h4><p>Which mobile operators work at each site, and where are the dead zones? Is there existing coverage data? Could we walk the beats together at night to measure it?</p></div></div>
-  <div class="q"><span class="n">T11</span><div><h4>Outages</h4><p>What is the longest a site has been without network, especially in the monsoon? How long should each site be able to run entirely on its own?</p></div></div>
-  <div class="q"><span class="n">T12</span><div><h4>Internet at base camps</h4><p>Is there broadband, VSAT or any wired connection at any site? Would dual-operator routers or satellite messaging for urgent alerts be acceptable?</p></div></div>
-  <div class="q"><span class="n">T13</span><div><h4>Where processing happens</h4><p>Which functions must keep working at the site when it is cut off from HQ: alerts, the site dashboard, predictions? Which can wait until the connection returns?</p></div></div>
+    </svg><figcaption><b>What a coverage map looks like (illustrative).</b> It shows where data can be live and where it will always arrive later.</figcaption></figure>
 
-  <h3>Devices</h3>
-  <div class="q"><span class="n">T14</span><div><h4>Guards' phones</h4><p>Will guards use their own phones or company phones? If their own:</p>
-    <ul><li>Roughly how many have smartphones, and which models and Android versions?</li><li>Do the phones have NFC?</li><li>Who pays for mobile data?</li><li>What happens if a guard's phone can't run the app?</li></ul></div></div>
-  <div class="q"><span class="n">T15</span><div><h4>Installing the app</h4><p>Should the guard app be on the public Play Store or distributed privately? Under whose developer account should it be published? Are there any iPhones among field staff?</p></div></div>
-  <div class="q"><span class="n">T16</span><div><h4>Dashboard computers</h4><p>Which devices and browsers will managers use? Do company IT policies clear browser data or block offline storage on those machines?</p></div></div>
-  <div class="q"><span class="n">T17</span><div><h4>Cameras and future devices</h4><p>What cameras or trail cameras exist today? What did you have in mind for video in the guard app? Which future device matters most (wearables, drones, smart glasses), and on what timeline?</p></div></div>
+  <div class="q"><span class="n">T10</span><div><h4>Mobile coverage</h4>
+    <p class="ctx"><b>Why we ask:</b> Coverage decides where alerts can be live, where data will arrive late, and whether extra radio equipment is worth it.</p>
+    <p class="ask">Which mobile operators work at each site, and where are the dead zones? Is there any coverage data? Could we walk the beats together at night to measure it?</p></div></div>
 
-  <h3>Stack and operations</h3>
-  <div class="q"><span class="n">T18</span><div><h4>Technology preferences</h4><p>Is there an approved technology list? What skills does your IT team have? Who will maintain the system after handover?</p></div></div>
-  <div class="q"><span class="n">T19</span><div><h4>Integrations</h4><p>Beyond Oracle and Snowflake, which systems should connect: HR or payroll, corporate single sign-on, email for the reports?</p></div></div>
-  <div class="q"><span class="n">T20</span><div><h4>Scale and recovery</h4><p>How many users do you expect in Year 1 and Year 3? How much downtime or data loss is acceptable at the centre? How long should history be kept?</p></div></div>
-  <div class="q"><span class="n">T21</span><div><h4>Monitoring</h4><p>Which monitoring and logging tools do you use, and should security logs flow to an existing security operations team?</p></div></div>
+  <div class="q"><span class="n">T11</span><div><h4>Longest outages</h4>
+    <p class="ctx"><b>Why we ask:</b> This sets how much data phones and site servers must hold, and how long a guard's login stays valid offline.</p>
+    <p class="ask">What's the longest a site has been without network, for example in the monsoon? How long should a site be able to run entirely on its own?</p></div></div>
+
+  <div class="q"><span class="n">T12</span><div><h4>Internet at the sites</h4>
+    <p class="ctx"><b>Why we ask:</b> Site servers need some link to the central system, even an intermittent one.</p>
+    <p class="ask">Is there broadband, VSAT or any wired connection at any site today? Are SIM-based routers or satellite messaging options you'd consider?</p></div></div>
+
+  <div class="q"><span class="n">T13</span><div><h4>What must work when a site is cut off</h4>
+    <p class="ctx"><b>Why we ask:</b> Everything that must work at the site without HQ has to run on the site server. That decides its size and cost.</p>
+    <p class="ask">Which functions must keep working at a site with no connection to HQ: local alerts, the site dashboard, predictions? Which can wait until the link returns?</p></div></div>
+
+  <h3>Phones and computers</h3>
+  <div class="q"><span class="n">T14</span><div><h4>Guards' personal phones</h4>
+    <p class="ctx"><b>Why we ask:</b> The RFP (Section 6.d) expects guards to use their own phones, and asks for support from Android 10 and iOS 14 within a 15–20% battery budget per 12-hour shift. To publish a minimum phone specification and test on the right models, we need to know what guards actually carry. Section 15.d also mentions vendor-managed device management, which applies only to company-owned phones.</p>
+    <p class="ask">Can you confirm all guards will use personal phones? Roughly how many have smartphones? Which models and Android versions are common, and do they have NFC? Who pays for mobile data? What should happen if a guard's phone can't run the app?</p></div></div>
+
+  <div class="q"><span class="n">T15</span><div><h4>Installing and updating the app</h4>
+    <p class="ctx"><b>Why we ask:</b> On personal phones, the app is either on the public Play Store or shared privately. This affects security, updates and who appears as the publisher.</p>
+    <p class="ask">Should the guard app be on the public Play Store or distributed privately? Under whose developer account should it be published? Are there any iPhones among field staff?</p></div></div>
+
+  <div class="q"><span class="n">T16</span><div><h4>Computers used for the dashboard</h4>
+    <p class="ctx"><b>Why we ask:</b> The offline dashboard saves unsynced work inside the browser. Some company IT policies clear browser data at logout, which would delete duties saved offline.</p>
+    <p class="ask">Which devices and browsers will managers use? Do your IT policies clear browser data or block offline storage?</p></div></div>
+
+  <div class="q"><span class="n">T17</span><div><h4>Cameras and future devices</h4>
+    <p class="ctx"><b>Why we ask:</b> Section 5.b.iii asks the guard app to take video streams from IP cameras and trail cameras. Phase 2 adds drones and wearables. We need to know what exists, so the Phase 1 design leaves room for it.</p>
+    <p class="ask">What cameras or trail cameras are installed today? What did you have in mind for video in the guard app? Which future device matters most, and when?</p></div></div>
+
+  <h3>Technology stack and operations</h3>
+  <div class="q"><span class="n">T18</span><div><h4>Technology preferences</h4>
+    <p class="ctx"><b>Why we ask:</b> If your IT team will maintain the system after handover, it should be built with technologies they know and have approved.</p>
+    <p class="ask">Is there an approved technology list? What are your team's main skills? Who will maintain the system after handover?</p></div></div>
+
+  <div class="q"><span class="n">T19</span><div><h4>Other systems to connect</h4>
+    <p class="ctx"><b>Why we ask:</b> To scope integration work alongside Oracle and Snowflake.</p>
+    <p class="ask">Should the system connect to HR or payroll, corporate sign-in, or corporate email for the auto-mailers?</p></div></div>
+
+  <div class="q"><span class="n">T20</span><div><h4>Scale and recovery</h4>
+    <p class="ctx"><b>Why we ask:</b> These numbers decide server size, backups and cost.</p>
+    <p class="ask">How many users do you expect in Year 1 and Year 3? How much central downtime or data loss is acceptable? How long should history be kept?</p></div></div>
+
+  <div class="q"><span class="n">T21</span><div><h4>Monitoring</h4>
+    <p class="ctx"><b>Why we ask:</b> So our support team can watch system health with your tools, and security logs reach the right team.</p>
+    <p class="ask">Which monitoring and logging tools do you use? Should security logs go to an existing security operations team?</p></div></div>
 </section>
 
 <!-- ================= COMPLIANCE ================= -->
 <section class="part C pb">
   <div class="part-head"><span class="tag">C</span><h2>Compliance</h2></div>
-  <p class="part-lead">The standards, policies and regulations the system must meet, from encryption to map data to personal data.</p>
-  <p class="who">Best discussed with: DS IT / Information Security, Legal / Data Protection, HR.</p>
+  <p class="part-lead">The standards, policies and regulations the system must meet, from encryption to map data to guards' personal data.</p>
+  <p class="who">Best discussed with: DS IT / Information Security, Legal / Data Protection and HR.</p>
 
   <h3>Encryption</h3>
-  <div class="q"><span class="n">C1</span><div><h4>Your encryption standards</h4><p>Does DS have an information-security policy covering encryption at rest and in transit, and key management? Are certifications expected (for example ISO 27001)?</p></div></div>
-  <div class="q"><span class="n">C2</span><div><h4>Encryption on site equipment</h4><p>What do you expect for data stored on edge units at the sites, given they sit in remote locations? Are there approved tools or hardware for disk encryption and key storage?</p></div></div>
-  <div class="q"><span class="n">C3</span><div><h4>White-box cryptography</h4><p>The RFP asks for white-box cryptography to be priced separately and excluded from the pilot. Is that still the intent? Do you have a preferred vendor?</p></div></div>
-  <div class="q"><span class="n">C4</span><div><h4>Security testing</h4><p>Do you expect independent security testing (VAPT) before go-live? Who should conduct it?</p></div></div>
+  <div class="q"><span class="n">C1</span><div><h4>Your encryption standards</h4>
+    <p class="ctx"><b>Why we ask:</b> We will encrypt data on phones, on site servers and in transit. We want to use standards your InfoSec team already approves, so the design passes your review first time.</p>
+    <p class="ask">Does DS have a policy for encryption at rest, in transit and for key management? Are certifications such as ISO 27001 expected?</p></div></div>
+
+  <div class="q"><span class="n">C2</span><div><h4>Encryption on site servers</h4>
+    <p class="ctx"><b>Why we ask:</b> Site servers sit in remote places and can be stolen. Their data has to stay unreadable if that happens, which depends on how the encryption keys are stored.</p>
+    <p class="ask">What do you require for data stored on site equipment? Are there approved tools or hardware for disk encryption and key storage?</p></div></div>
+
+  <div class="q"><span class="n">C3</span><div><h4>White-box cryptography</h4>
+    <p class="ctx"><b>Why we ask:</b> Sections 6 and 16 ask for white-box cryptography, priced separately and left out of the pilot. It normally comes as a licensed third-party SDK.</p>
+    <p class="ask">Is that still the intent? Do you have a preferred vendor?</p></div></div>
+
+  <div class="q"><span class="n">C4</span><div><h4>Security testing</h4>
+    <p class="ctx"><b>Why we ask:</b> To plan time and budget for testing before go-live.</p>
+    <p class="ask">Do you expect independent security testing (VAPT) before go-live, and who should carry it out?</p></div></div>
 
   <h3>Map and location data</h3>
-  <div class="q"><span class="n">C5</span><div><h4>Map source</h4><p>The RFP mentions Google Maps. Are you comfortable with farm locations and waypoint coordinates passing through a third-party map service? Do you have your own survey or drone imagery we could use as an offline base map?</p></div></div>
-  <div class="q"><span class="n">C6</span><div><h4>Who may see maps and gaps</h4><p>Waypoints, routes and predicted gaps together describe where the land is least watched. Which roles should see which of these? Should gap locations be sent over WhatsApp, or kept inside the app?</p></div></div>
-  <div class="q"><span class="n">C7</span><div><h4>Where data lives</h4><p>Must all data stay within India? Is it acceptable for alert content to pass through WhatsApp (Meta)?</p></div></div>
+  <div class="q"><span class="n">C5</span><div><h4>Map source</h4>
+    <p class="ctx"><b>Why we ask:</b> Section 5.e.i draws patrol lines on Google Maps. For offline use, maps must be stored on devices, and Google's terms limit that. Every online map request also sends the area being viewed to the map provider.</p>
+    <p class="ask">Are you comfortable with farm locations passing through a third-party map service? Do you have survey or drone imagery we could use as an offline base map?</p></div></div>
+
+  <div class="q"><span class="n">C6</span><div><h4>Who may see maps and predicted gaps</h4>
+    <p class="ctx"><b>Why we ask:</b> Waypoints, routes and predicted gaps together show where the land is least watched. Access to them has to be designed role by role.</p>
+    <p class="ask">Which roles should see which of these? Should gap locations go out on WhatsApp (as Section 5.e.v describes), or stay inside the app?</p></div></div>
+
+  <div class="q"><span class="n">C7</span><div><h4>Where data is stored</h4>
+    <p class="ctx"><b>Why we ask:</b> This decides hosting regions and which third-party services we may use.</p>
+    <p class="ask">Must all data stay within India? Is it acceptable for alert content to pass through WhatsApp (Meta)?</p></div></div>
 
   <h3>Personal data and regulation</h3>
-  <div class="q"><span class="n">C8</span><div><h4>Guards' personal data</h4><p>Location traces, fingerprints and behaviour data are personal data under the DPDP Act 2023. Who will collect guards' consent (DS or the agency)? How long should data be kept? Who is your data protection contact?</p></div></div>
-  <div class="q"><span class="n">C9</span><div><h4>Tracking boundaries</h4><p>Are there union, agency or HR considerations about tracking, especially on guards' personal phones? Should guards be able to see their own records?</p></div></div>
-  <div class="q"><span class="n">C10</span><div><h4>Records as evidence</h4><p>Will patrol records be used for police complaints, insurance claims or disciplinary action? Are there format or certification requirements we should design for?</p></div></div>
-  <div class="q"><span class="n">C11</span><div><h4>Logs and incident reporting</h4><p>Are there internal requirements beyond CERT-In's (logs kept in India for 180 days, incidents reported within 6 hours)?</p></div></div>
-  <div class="q"><span class="n">C12</span><div><h4>Drone regulations</h4><p>For any future drone use: are the sites' airspace zones known? Who would hold registrations and pilot certificates? Have night operations been discussed with the authorities?</p></div></div>
+  <div class="q"><span class="n">C8</span><div><h4>Guards' personal data</h4>
+    <p class="ctx"><b>Why we ask:</b> Location traces, fingerprint logins and behaviour data are personal data under the DPDP Act 2023. On personal phones, consent and retention have to be built into the app.</p>
+    <p class="ask">Who will collect guards' consent: DS or the agency? How long should data be kept? Who is your data protection contact?</p></div></div>
+
+  <div class="q"><span class="n">C9</span><div><h4>Tracking boundaries</h4>
+    <p class="ctx"><b>Why we ask:</b> Section 6.d.ii requires that tracking can't run off-shift. On personal phones, how tracking is explained affects whether guards accept it.</p>
+    <p class="ask">Are there union, agency or HR considerations we should know about? Should guards be able to see their own records?</p></div></div>
+
+  <div class="q"><span class="n">C10</span><div><h4>Records as evidence</h4>
+    <p class="ctx"><b>Why we ask:</b> If records may be used outside DS, they need tamper-evident storage and a supporting certificate under the Bharatiya Sakshya Adhiniyam, 2023.</p>
+    <p class="ask">Will patrol records be used for police complaints, insurance claims or disciplinary action?</p></div></div>
+
+  <div class="q"><span class="n">C11</span><div><h4>Logs and incident reporting</h4>
+    <p class="ctx"><b>Why we ask:</b> CERT-In requires logs to be kept in India for 180 days and incidents reported within 6 hours. You may have stricter internal rules.</p>
+    <p class="ask">Are there internal requirements beyond CERT-In's?</p></div></div>
+
+  <div class="q"><span class="n">C12</span><div><h4>Drone regulation</h4>
+    <p class="ctx"><b>Why we ask:</b> The flight-plan feature has to match how, and by whom, drones are legally flown at your sites.</p>
+    <p class="ask">Are the sites' airspace zones on Digital Sky known? Who would hold drone registrations and pilot certificates? Have night operations been discussed with the authorities?</p></div></div>
 </section>
 
 <!-- ================= SECURITY ================= -->
 <section class="part S pb">
   <div class="part-head"><span class="tag">S</span><h2>Security</h2></div>
-  <p class="part-lead">How the system holds up against people trying to game it, steal it or misuse it, both outside and inside.</p>
-  <p class="who">Best discussed with: DSHQ Security GM, DS Information Security.</p>
+  <p class="part-lead">How the system holds up against people trying to game it, steal it or misuse it, from outside and inside.</p>
+  <p class="who">Best discussed with: DSHQ Security GM and DS Information Security.</p>
 
-  <h3>Threats from outside and inside</h3>
-  <div class="q"><span class="n">S1</span><div><h4>What you have seen</h4><p>How have current controls been bypassed in the past: proxy patrols, signatures on registers, collusion with outsiders? This tells us where to focus.</p></div></div>
-  <div class="q"><span class="n">S2</span><div><h4>Proving the right person is patrolling</h4><p>A phone can be handed to someone else. Which identity checks would be acceptable to your guards: fingerprint at shift start, re-checks during the night, or supervisor confirmation?</p></div></div>
-  <div class="q"><span class="n">S3</span><div><h4>Settings guards can change</h4><p>Switching off location or data, changing the phone clock, installing fake-GPS apps. Which of these should be treated as violations, and which just reviewed?</p></div></div>
-  <div class="q"><span class="n">S4</span><div><h4>Responding to tampering</h4><p>The RFP asks for the app's local data to be wiped when tampering is detected. That data may include unsynced records from the night. How would you like us to balance protecting the device with keeping those records?</p></div></div>
+  <h3>Gaming the system</h3>
+  <div class="q"><span class="n">S1</span><div><h4>What you have seen</h4>
+    <p class="ctx"><b>Why we ask:</b> Knowing how today's controls have been bypassed tells us where to focus the anti-tampering design.</p>
+    <p class="ask">How have patrol controls been bypassed in the past: someone else patrolling in a guard's place, false register entries, collusion with outsiders?</p></div></div>
+
+  <div class="q"><span class="n">S2</span><div><h4>Proving the right person is patrolling</h4>
+    <p class="ctx"><b>Why we ask:</b> A personal phone can be handed to someone else. A fingerprint at login proves only who unlocked the app, not who is carrying it at 3 AM.</p>
+    <p class="ask">Which identity checks would your guards accept: fingerprint at shift start, re-checks during the night, or confirmation by a supervisor?</p></div></div>
+
+  <div class="q"><span class="n">S3</span><div><h4>Phone settings guards can change</h4>
+    <p class="ctx"><b>Why we ask:</b> The RFP asks us to red-flag guards who turn on airplane mode or switch off data. But in a dead zone, having no data is normal, and guards on personal phones may switch data off to save their own data pack. Changing the phone's clock or installing a fake-GPS app are clearer signs of cheating.</p>
+    <p class="ask">Which of these should count as violations, and which should only be reviewed: data off, location off, clock changed, fake-GPS app installed?</p></div></div>
+
+  <div class="q"><span class="n">S4</span><div><h4>What happens when tampering is detected</h4>
+    <p class="ctx"><b>Why we ask:</b> Section 6.d.iv asks the app to wipe its local data on detecting a rooted phone or fake GPS. That data may include the night's records that haven't synced yet, possibly the only record of an incident.</p>
+    <p class="ask">How should we balance protecting the device with keeping those records?</p></div></div>
   <figure><svg viewBox="0 0 760 300" role="img" aria-label="On a personal phone, what the app controls and what the guard controls">
       <rect x="10" y="10" width="740" height="280" rx="18" fill="#f6f8fb" stroke="#9aa4b2" stroke-width="1.5"/>
       <text x="30" y="38" font-size="13" font-weight="700" fill="#14284b">The guard's personal phone: the guard controls</text>
@@ -405,8 +591,11 @@
         <circle cx="424" cy="230" r="4" fill="#0b6e69"/><text x="436" y="234">App data locks itself when access expires</text>
         <circle cx="424" cy="256" r="4" fill="#0b6e69"/><text x="436" y="260">Visible "you are on duty" indicator</text>
       </g>
-    </svg><figcaption><b>On a personal phone.</b> The app can secure its own data, but many settings that affect the patrol record stay in the guard's hands.</figcaption></figure>
-  <div class="q"><span class="n">S5</span><div><h4>Lost phones and departing guards</h4><p>When a phone is lost while offline, or a guard leaves and keeps their phone, how quickly must the DS data on it become unusable?</p></div></div>
+    </svg><figcaption><b>On a personal phone, the app controls only its own data.</b> Many settings that affect the patrol record stay in the guard's hands.</figcaption></figure>
+
+  <div class="q"><span class="n">S5</span><div><h4>Lost phones and departing guards</h4>
+    <p class="ctx"><b>Why we ask:</b> A remote wipe can't reach a phone that is offline, and a guard who leaves keeps their own phone. So the app itself has to lock its data after a set time.</p>
+    <p class="ask">How quickly must DS data on a lost phone, or on a departed guard's phone, become unusable?</p></div></div>
 
   <h3>Site equipment and access</h3>
   <figure><svg viewBox="0 0 760 275" role="img" aria-label="Threats to a base camp server and baseline protections">
@@ -426,12 +615,27 @@
         <text x="196" y="252" text-anchor="end">Disk removed and read</text>
         <text x="196" y="154" text-anchor="end">Unauthorised remote access</text>
       </g>
-    </svg><figcaption><b>Equipment at a site sits where the risk is.</b> It may hold patrol data and maps, and it can be stolen, switched off or damaged.</figcaption></figure>
-  <div class="q"><span class="n">S6</span><div><h4>Physical security of edge units</h4><p>Where would edge units be placed, and who guards them? Has equipment at the sites ever been tampered with or stolen? What should happen if a unit goes silent?</p></div></div>
-  <div class="q"><span class="n">S7</span><div><h4>Dashboard access</h4><p>Should dashboard users sign in with corporate accounts and a second factor? Can agency staff access dashboards at all?</p></div></div>
-  <div class="q"><span class="n">S8</span><div><h4>Changing the rules</h4><p>Who may change alert thresholds or turn alerts off? Should such changes need a second approval?</p></div></div>
-  <div class="q"><span class="n">S9</span><div><h4>Vendor access</h4><p>What access may Appinventiv engineers have to production systems and data during development and support, and how should that access be approved and logged?</p></div></div>
-  <div class="q"><span class="n">S10</span><div><h4>Security incidents</h4><p>Who should we notify first in a security incident, and is there an internal security operations team we should work with?</p></div></div>
+    </svg><figcaption><b>Site equipment sits where the risk is.</b> It may hold patrol data and maps, and it can be stolen, switched off or damaged.</figcaption></figure>
+
+  <div class="q"><span class="n">S6</span><div><h4>Physical security of site servers</h4>
+    <p class="ctx"><b>Why we ask:</b> Someone planning a theft may switch off or remove site equipment first. Its placement and the alert when it goes silent need to be planned together.</p>
+    <p class="ask">Where would site servers be placed, and who guards them? Has equipment at the sites been tampered with before? Who should be told if a unit goes silent?</p></div></div>
+
+  <div class="q"><span class="n">S7</span><div><h4>Dashboard access</h4>
+    <p class="ctx"><b>Why we ask:</b> The dashboards show routes and gaps across all sites, so sign-in needs to be strong.</p>
+    <p class="ask">Should dashboard users sign in with corporate accounts and a second factor? Should agency staff have any access?</p></div></div>
+
+  <div class="q"><span class="n">S8</span><div><h4>Changing the alert rules</h4>
+    <p class="ctx"><b>Why we ask:</b> The RFP lets the Master Admin change alert thresholds. A quiet change could hide a pattern just as well as a switched-off phone.</p>
+    <p class="ask">Who may change thresholds or turn alerts off? Should a change need a second approval?</p></div></div>
+
+  <div class="q"><span class="n">S9</span><div><h4>Our engineers' access</h4>
+    <p class="ctx"><b>Why we ask:</b> Our team needs some access to build and support the system. You should decide its limits.</p>
+    <p class="ask">What access may Appinventiv engineers have to production systems and data, and how should it be approved and logged?</p></div></div>
+
+  <div class="q"><span class="n">S10</span><div><h4>Security incidents</h4>
+    <p class="ctx"><b>Why we ask:</b> To set up incident response that fits your process and CERT-In's 6-hour reporting window.</p>
+    <p class="ask">Whom should we notify first in a security incident? Is there an internal security operations team we should work with?</p></div></div>
 </section>
 
 <div class="close">
