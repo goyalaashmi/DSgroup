@@ -126,9 +126,9 @@
     <h1>From 6 PM to 6 AM:<br>Implementation Readiness Questionnaire</h1>
     <p class="sub">The questions we need answered so that the AI Patrol ecosystem works on the darkest, wettest, most disconnected night of the year, not just in a demo.</p>
     <div class="stats">
-      <div class="stat"><b>11</b><span>areas of field reality</span></div>
-      <div class="stat"><b>82</b><span>scenario-led questions</span></div>
-      <div class="stat"><b>21</b><span>figures that set the context</span></div>
+      <div class="stat"><b>13</b><span>areas of field &amp; technology reality</span></div>
+      <div class="stat"><b>101</b><span>scenario-led questions</span></div>
+      <div class="stat"><b>25</b><span>figures that set the context</span></div>
       <div class="stat"><b>24</b><span>personas considered</span></div>
     </div>
   </div>
@@ -144,7 +144,7 @@
   <div class="sec-head"><div><h2>Why we are asking before we build</h2></div></div>
   <p>Thank you for the detailed RFP. It is clear your team has already thought deeply about this problem: the randomised beats, the mixed GPS/QR check-ins, the escalation ladder and the Patrol Space-Time Prediction Overlay all point to an organisation that knows how patrols fail in practice.</p>
   <p>The features themselves are well understood: a duty dashboard, a guard app, alerts and a prediction view. In our experience, the success of a system like this is decided somewhere else: in the twelve hours between fall-in and handover. The phone has no signal for hours, rain starts at 10:30 PM, a bicycle gets a puncture, a battery sits at 15%, a supervisor walks out of range just as an alert is sent, and someone outside the boundary is studying the patrol.</p>
-  <p>Before we commit to an architecture, a pilot plan and a price, we want to agree with you how the system should behave in each of these moments. The questions below are grouped into eleven areas. Each one:</p>
+  <p>Before we commit to an architecture, a pilot plan and a price, we want to agree with you how the system should behave in each of these moments. The questions below are grouped into thirteen areas. Each one:</p>
   <div class="anatomy">
     <div><b>1 · Situation</b>A real moment in the field, and who it affects</div>
     <div><b>2 · Picture</b>A figure, where one helps, so we're looking at the same thing</div>
@@ -172,6 +172,8 @@
     <li>Security, privacy &amp; compliance</li>
     <li>Pilot, training &amp; adoption</li>
     <li>Commercials, responsibilities &amp; governance</li>
+    <li>Your technology landscape &amp; preferences</li>
+    <li>If guards use their own phones</li>
     <li>Our recommended defaults &amp; next steps</li>
   </ol>
 </section>
@@ -566,7 +568,7 @@
     <div class="q-top"><span class="qid">3.7</span><h4>Where the central system is hosted</h4><span class="prio p1">P1</span></div>
     <div class="chips"><span class="chip p-supp">DS IT</span></div>
     <p>Section 12 of the RFP mentions on-premise hosting on DS servers. Annex 6 describes deployment in your AWS environment (EKS), with Oracle/MySQL and Snowflake. Both are workable. They lead to different designs and different responsibilities for uptime.</p>
-    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>DS AWS account (EKS), operated by DS IT</li><li>DS AWS account, operated by Appinventiv as a managed service</li><li>On-premise DS servers (location: ________)</li><li>Hybrid (please describe)</li></ul></div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>DS AWS account (EKS), operated by DS IT</li><li>DS AWS account, operated by Appinventiv as a managed service</li><li>On-premise DS servers (location: ________)</li><li>Hybrid (please describe)</li></ul><p class="muted" style="margin-top:6px">Account, data-centre and data-platform details are in Section 13.</p></div>
   </div>
 </section>
 
@@ -702,7 +704,7 @@
     <div class="lbl">Why it matters</div><p>The pilot's pass mark ("battery lasts 14 hours with continuous GPS") can only be promised on a known phone. Security features such as root and fake-GPS detection also behave unpredictably on some low-cost models.</p>
     <div class="reco"><div class="lbl">Our recommendation</div><b>Company-issued Android phones (one chosen rugged model) for the pilot</b>, managed centrally. Personal phones can follow later with a published minimum specification.</div>
     <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Company-issued phones <span class="rtag">Recommended</span></li><li>Personal phones (minimum spec to be agreed)</li><li>Mix: company phones for guards, personal for managers</li></ul>
-    <ul class="opts"><li>Any iPhone users among field staff? &nbsp;Yes / No</li><li>Who pays for mobile data on personal phones? &nbsp;DS / Guard / Agency</li><li>Who replaces a phone damaged on duty? ____________</li></ul></div>
+    <ul class="opts"><li>Any iPhone users among field staff? &nbsp;Yes / No</li><li>Who pays for mobile data on personal phones? &nbsp;DS / Guard / Agency</li><li>Who replaces a phone damaged on duty? ____________</li></ul><p class="muted" style="margin-top:6px">If personal phones are used, Section 14 covers eligibility, costs, consent and phone settings in detail.</p></div>
   </div>
 
   <div class="q">
@@ -1434,15 +1436,342 @@
   </div>
 </section>
 
-<!-- ============ 13. DEFAULTS & NEXT STEPS ============ -->
+<!-- ============ 13. TECHNOLOGY ============ -->
 <section class="section pb">
-  <div class="sec-head"><div class="sec-num">13</div><div><h2>Our recommended defaults &amp; next steps</h2><div class="lead">If a question is left open, this is what we will assume in our proposal, and we will say so clearly.</div></div></div>
+  <div class="sec-head"><div class="sec-num">13</div><div><h2>Your technology landscape &amp; preferences</h2><div class="lead">We want this system to fit your IT estate, your approved technologies and your team's ability to run it after handover, not ours.</div></div></div>
+
+  <div class="context">
+    <h4>"We have base camp servers. Do we still need a cloud?"</h4>
+    <p>Yes, but it doesn't have to be a <i>public</i> cloud. Base camp servers keep each site working when it is cut off. HQ still needs <b>one central place</b> where all five sites come together: the DSHQ and regional dashboards, cross-site alert counts, the prediction engine, weekly reports, and the link to Oracle and Snowflake. The real question is <b>where that central tier lives</b>: in your AWS account (as Annex 6 describes), in a DS data centre (as Section 12 describes), or split between the two.</p>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 760 290" role="img" aria-label="Three hosting options for the central tier, each with optional base camps and phones">
+      <defs><marker id="ar6" markerWidth="8" markerHeight="8" refX="4" refY="7" orient="auto"><path d="M0,0 L8,0 L4,8 Z" fill="#9aa4b2"/></marker></defs>
+      <g font-size="12.5" font-weight="700" fill="#14284b" text-anchor="middle"><text x="128" y="20">A · DS AWS account</text><text x="380" y="20">B · DS data centre</text><text x="632" y="20">C · Hybrid</text></g>
+      <rect x="10" y="32" width="236" height="78" rx="10" fill="#f4f1fd" stroke="#6a4ce2"/>
+      <text x="128" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="#14284b">Central tier on AWS (EKS)</text>
+      <text x="128" y="72" text-anchor="middle" font-size="10.5" fill="#4a5568">Dashboards · AI · alerts · APIs</text>
+      <text x="128" y="90" text-anchor="middle" font-size="10.5" fill="#4a5568">Snowflake + Oracle reached securely</text>
+      <rect x="262" y="32" width="236" height="78" rx="10" fill="#eef1f6" stroke="#14284b"/>
+      <text x="380" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="#14284b">Central tier on DS servers</text>
+      <text x="380" y="72" text-anchor="middle" font-size="10.5" fill="#4a5568">Kubernetes on your hardware</text>
+      <text x="380" y="90" text-anchor="middle" font-size="10.5" fill="#4a5568">Oracle local · Snowflake via internet</text>
+      <rect x="514" y="32" width="114" height="78" rx="10" fill="#f4f1fd" stroke="#6a4ce2"/><text x="571" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#14284b">Apps on AWS</text><text x="571" y="76" text-anchor="middle" font-size="10" fill="#4a5568">dashboards, AI</text>
+      <rect x="636" y="32" width="114" height="78" rx="10" fill="#eef1f6" stroke="#14284b"/><text x="693" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#14284b">Data on-prem</text><text x="693" y="76" text-anchor="middle" font-size="10" fill="#4a5568">Oracle master</text>
+      <line x1="628" y1="96" x2="636" y2="96" stroke="#14284b" stroke-width="2"/><text x="632" y="122" text-anchor="middle" font-size="9.5" fill="#4a5568">secure private link</text>
+      <g stroke="#9aa4b2" stroke-width="1.6" marker-end="url(#ar6)"><line x1="128" y1="112" x2="128" y2="140"/><line x1="380" y1="112" x2="380" y2="140"/><line x1="632" y1="128" x2="632" y2="140"/></g>
+      <g font-size="10.5" text-anchor="middle">
+        <rect x="10" y="146" width="236" height="40" rx="8" fill="#ecf7f6" stroke="#0b6e69" stroke-dasharray="4 3"/><text x="128" y="170" fill="#0b6e69">Base camps (optional, per site)</text>
+        <rect x="262" y="146" width="236" height="40" rx="8" fill="#ecf7f6" stroke="#0b6e69" stroke-dasharray="4 3"/><text x="380" y="170" fill="#0b6e69">Base camps (optional, per site)</text>
+        <rect x="514" y="146" width="236" height="40" rx="8" fill="#ecf7f6" stroke="#0b6e69" stroke-dasharray="4 3"/><text x="632" y="170" fill="#0b6e69">Base camps (optional, per site)</text>
+        <rect x="10" y="194" width="236" height="30" rx="8" fill="#eef5fd" stroke="#257de0"/><text x="128" y="213" fill="#1d4f91">Guards' phones</text>
+        <rect x="262" y="194" width="236" height="30" rx="8" fill="#eef5fd" stroke="#257de0"/><text x="380" y="213" fill="#1d4f91">Guards' phones</text>
+        <rect x="514" y="194" width="236" height="30" rx="8" fill="#eef5fd" stroke="#257de0"/><text x="632" y="213" fill="#1d4f91">Guards' phones</text>
+      </g>
+      <g font-size="10.5" fill="#18212f" text-anchor="middle">
+        <text x="128" y="244">Scales up for Phase 2 video;</text><text x="128" y="259">matches Annex 6; AWS bill to DS</text>
+        <text x="380" y="244">Data stays on DS premises; DS runs</text><text x="380" y="259">hardware, uptime, backup &amp; scaling</text>
+        <text x="632" y="244">Common in practice; needs a secure</text><text x="632" y="259">link and clear ownership of each part</text>
+      </g>
+      <text x="380" y="283" text-anchor="middle" font-size="11" font-weight="600" fill="#14284b">In every option, phones and base camps keep working offline. The central tier is where HQ sees all five sites together.</text>
+    </svg>
+    <figcaption><b>Figure 22 · Base camps don't replace a central tier; they protect each site from losing it.</b> The RFP describes both A (Annex 6) and B (Section 12), so we ask you to confirm which one applies.</figcaption>
+  </figure>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">13.1</span><h4>The central tier: AWS account details</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-supp">DS IT &amp; InfoSec</span></div>
+    <p>If you choose option A or C (this builds on question 3.7):</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts">
+      <li>AWS region: ☐ Mumbai ☐ Hyderabad ☐ other ________</li>
+      <li>A new, dedicated AWS account for AI Patrol <span class="rtag">Recommended</span> / share an existing EKS cluster</li>
+      <li>Existing guardrails we must follow (landing zone, network rules, approved services): ________</li>
+      <li>Environments needed: ☐ Development ☐ Test / UAT ☐ Production ☐ Disaster recovery</li>
+      <li>Day-to-day operation: ☐ DS IT ☐ Appinventiv managed service ☐ Shared</li>
+      <li>AWS charges: ☐ billed to DS directly ☐ passed through by Appinventiv</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">13.2</span><h4>The central tier: on-premise details</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-supp">DS IT &amp; InfoSec</span></div>
+    <p>If you choose option B or C: we need to know what runs today, so we can size the system and avoid buying anything twice.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts">
+      <li>Data centre location(s) and disaster-recovery site: ________</li>
+      <li>Platform: ☐ VMware / virtual machines ☐ Kubernetes (which: ________) ☐ physical servers</li>
+      <li>Spare capacity available (CPU / memory / storage), or new hardware to be bought by: ☐ DS ☐ Appinventiv</li>
+      <li>Internet links into the data centre (needed by phones, WhatsApp and Snowflake): ________</li>
+      <li>GPU available for AI training? ☐ Yes ☐ No ☐ Not needed in Phase 1 <span class="rtag">Likely</span></li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">13.3</span><h4>Your existing data platforms</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-supp">DS IT &amp; InfoSec</span></div>
+    <p>Annex 6 makes Oracle / MySQL the source of truth for master data and Snowflake the home of history and AI grounding.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts">
+      <li>Oracle version and where it runs: ________ &nbsp; MySQL version: ________</li>
+      <li>Does personnel data come from an HR system, so Oracle is a copy? Which system? ________</li>
+      <li>May our services <b>write</b> to Oracle, or only read from it (with our own store for operational data)?</li>
+      <li>Access method allowed: ☐ direct database connection ☐ APIs only ☐ change feeds</li>
+      <li>Snowflake: cloud and region ________; who pays Snowflake compute used by AI Patrol? ☐ DS ☐ pass-through</li>
+      <li>DBA / data team contact for schema approvals: ________</li></ul></div>
+  </div>
+
+  <figure>
+    <table>
+      <tr><th>Layer</th><th>What the RFP mentions</th><th>Our default (if you have no preference)</th><th>Your preference / approved list</th></tr>
+      <tr><td><b>Guard app</b></td><td>React Native, Flutter or native (Swift / Kotlin)</td><td>Native Android (Kotlin) first: the most control over all-night GPS, battery, NFC and security SDKs. iOS added later if needed</td><td></td></tr>
+      <tr><td><b>On-phone database</b></td><td>SQLite, Realm, WatermelonDB</td><td>Encrypted SQLite</td><td></td></tr>
+      <tr><td><b>Dashboard</b></td><td>PWA with service workers, IndexedDB, PouchDB / CouchDB</td><td>PWA (React) with IndexedDB and our own sync layer</td><td></td></tr>
+      <tr><td><b>Data intake / messaging</b></td><td>Kafka, RabbitMQ or Kinesis; MQTT and REST</td><td>MQTT + REST gateway and a managed queue now, ready to move to Kafka for Phase 2 volumes</td><td></td></tr>
+      <tr><td><b>Time-series &amp; location data</b></td><td>InfluxDB, TimescaleDB; PostGIS (for spatial scoring)</td><td>PostgreSQL with TimescaleDB and PostGIS</td><td></td></tr>
+      <tr><td><b>Media / video</b></td><td>Object storage (S3, Azure Blob)</td><td>Amazon S3, or an on-prem object store under option B</td><td></td></tr>
+      <tr><td><b>Containers</b></td><td>Docker, Kubernetes (EKS)</td><td>EKS, or your on-prem Kubernetes</td><td></td></tr>
+      <tr><td><b>Analytics &amp; AI</b></td><td>Snowflake</td><td>Snowflake for history; models trained on DS data and run in our containers (owned by DS, per Annex 4)</td><td></td></tr>
+      <tr><td><b>Base camp software</b></td><td>Not specified</td><td>Lightweight Kubernetes on an industrial gateway, managed centrally</td><td></td></tr>
+    </table>
+    <figcaption><b>Figure 23 · The technology stack, layer by layer.</b> We follow your approved technology list where one exists. Where you have no preference, these are our defaults. To keep cost down, we start lean and grow into the heavier components that Phase 2 needs.</figcaption>
+  </figure>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">13.4</span><h4>Technology preferences and in-house skills</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-supp">DS IT &amp; InfoSec</span></div>
+    <p>If DS IT will maintain the system after handover, it should be built in technologies your team already knows.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts">
+      <li>An approved technology list exists (please share)</li>
+      <li>Your team's main skills: ☐ Java ☐ .NET ☐ Python ☐ JavaScript / React ☐ Kotlin / Android ☐ Flutter</li>
+      <li>Open-source components are acceptable ☐ with licence review ☐ freely ☐ only from an approved list</li>
+      <li>After warranty, who maintains the system? ☐ DS IT ☐ Appinventiv (annual support) ☐ another partner</li>
+      <li>Accept the defaults in Figure 23 <span class="rtag">Recommended if no list exists</span></li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">13.5</span><h4>Office laptops and browsers for the dashboards</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-mgmt">Site Security Manager</span><span class="chip p-supp">DS IT &amp; InfoSec</span></div>
+    <p>The offline dashboard keeps unsynced duties in the browser. Some corporate laptop policies clear browser data at logout, or block the features an offline web app relies on (service workers and local storage). Under those policies, duties a Site Manager saved offline would be lost.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts">
+      <li>Browser(s) in use: ☐ Chrome ☐ Edge ☐ Firefox ☐ Safari</li>
+      <li>Laptops are company-managed with browser policies: ☐ Yes ☐ No</li>
+      <li>Site Managers use: ☐ laptop ☐ desktop ☐ tablet ☐ their phone</li>
+      <li>DS IT will allow the dashboard's site to keep offline data (we provide the exact policy settings)</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">13.6</span><h4>Logins, single sign-on and multi-factor authentication</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-supp">DS IT &amp; InfoSec</span><span class="chip p-mgmt">DSHQ Security GM</span></div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts">
+      <li>Dashboard users sign in with corporate accounts: ☐ Microsoft Entra ID / Azure AD ☐ Active Directory ☐ Okta ☐ Google ☐ none</li>
+      <li>Second-factor authentication (MFA) required for dashboards <span class="rtag">Recommended</span></li>
+      <li>Guards don't have corporate accounts, so they use app accounts managed in AI Patrol <span class="rtag">Likely</span></li>
+      <li>Agency staff (non-DS) need dashboard access? ☐ Yes ☐ No</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">13.7</span><h4>How the guard app is installed and updated</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-supp">DS IT &amp; InfoSec</span></div>
+    <p>A public Play Store listing is easiest for personal phones, but it makes the app visible to anyone. A private distribution is more controlled, but usually needs phone management or a work profile. Installing from a downloaded file means asking guards to weaken their phone's security, so we advise against it.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts">
+      <li>Public Play Store listing (app is useless without a DS-issued account)</li>
+      <li>Private distribution through managed Google Play (company phones or work profile) <span class="rtag">Recommended</span></li>
+      <li>App published under: ☐ DS Group's developer account ☐ Appinventiv's account</li>
+      <li>The app refuses to start a shift if it is older than the minimum supported version <span class="rtag">Recommended</span></li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">13.8</span><h4>Monitoring, logs and your security team's tools</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-supp">DS IT &amp; InfoSec</span><span class="chip p-supp">Appinventiv on-call</span></div>
+    <p>CERT-In directions require logs to be kept in India for 180 days, and incidents to be reported within 6 hours. Our night on-call team also needs to see system health without seeing patrol data.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts">
+      <li>Monitoring tools in use: ☐ CloudWatch ☐ Datadog ☐ Grafana / Prometheus ☐ other ________</li>
+      <li>Security logs must flow to your SIEM / SOC: ☐ Yes (which: ________) ☐ No</li>
+      <li>Log retention required: ☐ 180 days ☐ 1 year ☐ other ________</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">13.9</span><h4>Source code, DevOps and handover</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-supp">DS IT &amp; InfoSec</span><span class="chip p-mgmt">DS Management</span></div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts">
+      <li>Code is kept in: ☐ DS repositories from day one <span class="rtag">Recommended</span> ☐ Appinventiv's, handed over at milestones ☐ third-party escrow</li>
+      <li>Tooling for building, testing and deploying: ☐ DS standard (________) ☐ Appinventiv's choice</li>
+      <li>Who approves releases to production: ________</li>
+      <li>Handover package expected: ☐ architecture docs ☐ runbooks ☐ API docs ☐ training for DS IT</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">13.10</span><h4>Scale, availability and recovery targets</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-supp">DS IT &amp; InfoSec</span><span class="chip p-mgmt">DS Management</span></div>
+    <p>These numbers decide server size, backup design and cost. Annex 4 already gives one benchmark: from about 100 GPS pings an hour in Phase 1 to 10,000 telemetry pings a minute in Phase 2.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts">
+      <li>Guards on the system in Year 1: ____ &nbsp; Year 3: ____ &nbsp; Dashboard users: ____</li>
+      <li>Most data you can afford to lose in a central failure (RPO): ☐ 0 ☐ 15 min ☐ 1 h</li>
+      <li>Longest acceptable central outage (RTO): ☐ 1 h ☐ 4 h ☐ 24 h (phones keep working regardless)</li>
+      <li>Keep detailed history for: ☐ 1 year ☐ 3 years ☐ 7 years</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ 14. BYOD ============ -->
+<section class="section pb">
+  <div class="sec-head"><div class="sec-num">14</div><div><h2>If guards use their own phones</h2><div class="lead">Section 6.d of the RFP expects guards to install the app on personal phones. That is cost-effective, but it moves control of the device from DS to the guard. Here we agree how to work within that.</div></div></div>
+
+  <figure>
+    <svg viewBox="0 0 760 300" role="img" aria-label="On a personal phone, what the app controls and what the guard controls">
+      <rect x="10" y="10" width="740" height="280" rx="18" fill="#f6f8fb" stroke="#9aa4b2" stroke-width="1.5"/>
+      <text x="30" y="38" font-size="13" font-weight="700" fill="#14284b">The guard's personal phone: the guard controls</text>
+      <g font-size="11.5" fill="#18212f">
+        <circle cx="36" cy="66" r="4" fill="#9aa4b2"/><text x="48" y="70">Phone model, Android version and updates</text>
+        <circle cx="36" cy="94" r="4" fill="#9aa4b2"/><text x="48" y="98">Battery saver and the maker's app-killing settings</text>
+        <circle cx="36" cy="122" r="4" fill="#9aa4b2"/><text x="48" y="126">Data pack, airplane mode, location on / off</text>
+        <circle cx="36" cy="150" r="4" fill="#9aa4b2"/><text x="48" y="154">Date and time settings</text>
+        <circle cx="36" cy="178" r="4" fill="#9aa4b2"/><text x="48" y="182">Other apps, including fake-GPS apps</text>
+        <circle cx="36" cy="206" r="4" fill="#9aa4b2"/><text x="48" y="210">Who else uses the phone</text>
+        <circle cx="36" cy="234" r="4" fill="#9aa4b2"/><text x="48" y="238">Uninstall, factory reset, selling the phone</text>
+        <circle cx="36" cy="262" r="4" fill="#9aa4b2"/><text x="48" y="266">Battery age and how much it's used off-duty</text>
+      </g>
+      <rect x="400" y="48" width="330" height="226" rx="14" fill="#e7f4f2" stroke="#0b6e69" stroke-width="2"/>
+      <text x="418" y="74" font-size="13" font-weight="700" fill="#0b6e69">Inside the AI Patrol app: DS controls</text>
+      <g font-size="11.5" fill="#18212f">
+        <circle cx="424" cy="100" r="4" fill="#0b6e69"/><text x="436" y="104">Encrypted patrol data and keys, kept apart</text>
+        <circle cx="424" cy="126" r="4" fill="#0b6e69"/><text x="436" y="130">GPS only on shift and inside the farm</text>
+        <circle cx="424" cy="152" r="4" fill="#0b6e69"/><text x="436" y="156">No access to photos, contacts, messages</text>
+        <circle cx="424" cy="178" r="4" fill="#0b6e69"/><text x="436" y="182">Screenshots blocked; nothing exported</text>
+        <circle cx="424" cy="204" r="4" fill="#0b6e69"/><text x="436" y="208">Checks for rooting, fake GPS, clock changes</text>
+        <circle cx="424" cy="230" r="4" fill="#0b6e69"/><text x="436" y="234">App data locks itself when access expires</text>
+        <circle cx="424" cy="256" r="4" fill="#0b6e69"/><text x="436" y="260">Visible "you are on duty" indicator</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 24 · On a personal phone, we secure the app, not the phone.</b> Everything on the left can affect the patrol record. So the questions below decide which phones qualify, who pays for what, and how each setting the guard controls is treated.</figcaption>
+  </figure>
+
+  <figure>
+    <svg viewBox="0 0 760 150" role="img" aria-label="Personal phone lifecycle from eligibility to leaving">
+      <g font-size="11" text-anchor="middle">
+        <rect x="6" y="20" width="114" height="64" rx="10" fill="#eef5fd" stroke="#257de0"/><text x="63" y="46" font-weight="700" fill="#14284b">1 · Eligible?</text><text x="63" y="64" fill="#4a5568">model, OS, NFC</text>
+        <rect x="132" y="20" width="114" height="64" rx="10" fill="#eef5fd" stroke="#257de0"/><text x="189" y="46" font-weight="700" fill="#14284b">2 · Install</text><text x="189" y="64" fill="#4a5568">and consent</text>
+        <rect x="258" y="20" width="114" height="64" rx="10" fill="#eef5fd" stroke="#257de0"/><text x="315" y="46" font-weight="700" fill="#14284b">3 · Register</text><text x="315" y="64" fill="#4a5568">one active phone</text>
+        <rect x="384" y="20" width="114" height="64" rx="10" fill="#eef5fd" stroke="#257de0"/><text x="441" y="46" font-weight="700" fill="#14284b">4 · On shift</text><text x="441" y="64" fill="#4a5568">settings, battery</text>
+        <rect x="510" y="20" width="114" height="64" rx="10" fill="#fff6dc" stroke="#e2a400"/><text x="567" y="46" font-weight="700" fill="#14284b">5 · Changed</text><text x="567" y="64" fill="#4a5568">lost or shared</text>
+        <rect x="636" y="20" width="118" height="64" rx="10" fill="#fdf1f0" stroke="#d64545"/><text x="695" y="46" font-weight="700" fill="#14284b">6 · Leaves</text><text x="695" y="64" fill="#4a5568">access removed</text>
+      </g>
+      <g stroke="#9aa4b2" stroke-width="2"><line x1="120" y1="52" x2="132" y2="52"/><line x1="246" y1="52" x2="258" y2="52"/><line x1="372" y1="52" x2="384" y2="52"/><line x1="498" y1="52" x2="510" y2="52"/><line x1="624" y1="52" x2="636" y2="52"/></g>
+      <g font-size="10.5" fill="#0b6e69" text-anchor="middle"><text x="63" y="106">Q 14.2</text><text x="189" y="106">Q 13.7 · 14.4</text><text x="315" y="106">Q 14.6</text><text x="441" y="106">Q 14.3 · 14.5</text><text x="567" y="106">Q 14.6 · 10.3</text><text x="695" y="106">Q 14.8</text></g>
+      <text x="380" y="136" font-size="11" text-anchor="middle" fill="#14284b" font-weight="600">Every step needs a rule, because DS never physically holds the phone.</text>
+    </svg>
+    <figcaption><b>Figure 25 · The life of a personal phone in the system.</b> Each step links to the question that settles it.</figcaption>
+  </figure>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">14.1</span><h4>Confirming the device model</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-supp">DS IT &amp; InfoSec</span><span class="chip p-mgmt">DS Management</span></div>
+    <p>Section 6.d of the RFP describes personal phones with app-level protection (MAM). Section 15.d asks the vendor to manage field phones (MDM). On Android there is a middle path, a <b>work profile</b>. It keeps DS's app and data in a separate, managed area of the guard's own phone, without giving DS any view of their personal apps, photos or messages.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts">
+      <li>Personal phones, app-level protection only (as Section 6.d)</li>
+      <li>Personal phones with an Android work profile <span class="rtag">Recommended if personal phones</span></li>
+      <li>Company phones, fully managed (as Section 15.d)</li>
+      <li>Mixed: company phones where a guard's phone doesn't qualify</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">14.2</span><h4>Which phones qualify, and what if a guard's doesn't</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-supp">Security agency</span></div>
+    <p>The RFP asks for support from Android 10 and iOS 14. Many of those phones are five or more years old, no longer get security updates, and have worn batteries. Some guards may have only keypad phones.</p>
+    <table>
+      <tr><th>Phone type</th><th class="c">GPS all night</th><th class="c">NFC</th><th class="c">Fingerprint</th><th class="c">14-h battery</th><th class="c">Security checks reliable</th></tr>
+      <tr><td>Recent mid-range Android (≤ 3 years)</td><td class="c good">Yes</td><td class="c good">Mostly</td><td class="c good">Yes</td><td class="c good">Likely</td><td class="c good">Yes</td></tr>
+      <tr><td>Entry-level Android (2–3 GB memory)</td><td class="c mid">Often stopped</td><td class="c bad">Often missing</td><td class="c mid">Varies</td><td class="c bad">Unlikely</td><td class="c mid">Varies</td></tr>
+      <tr><td>Older Android (Android 10–11)</td><td class="c mid">Varies</td><td class="c mid">Varies</td><td class="c mid">Varies</td><td class="c bad">Unlikely</td><td class="c bad">No security updates</td></tr>
+      <tr><td>iPhone</td><td class="c mid">May be paused by iOS</td><td class="c good">Yes (reading tags)</td><td class="c good">Yes</td><td class="c mid">Varies</td><td class="c good">Yes</td></tr>
+      <tr><td>Keypad phone</td><td class="c bad">Can't run the app</td><td class="c bad">–</td><td class="c bad">–</td><td class="c bad">–</td><td class="c bad">–</td></tr>
+    </table>
+    <p class="muted" style="font-size:12.5px">General guidance only. We will test the actual models your guards use during week 0 of the pilot.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts">
+      <li>Approximate share of guards with a smartphone: ____%; with Android 13 or newer: ____%</li>
+      <li>Publish a minimum specification (Android version, memory, NFC, free storage) <span class="rtag">Recommended</span></li>
+      <li>Guards whose phones don't qualify: ☐ DS lends a phone ☐ they buy one (with allowance) ☐ they can't join</li>
+      <li>Battery and sync pass criteria apply only to qualifying phones <span class="rtag">Recommended</span></li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">14.3</span><h4>Who pays for what</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-supp">HR &amp; legal</span><span class="chip p-supp">Security agency</span></div>
+    <p>If guards bear the cost, they have every reason to switch data off or skip charging, and then the system flags them for it. A small allowance usually costs less than the data gaps it prevents.</p>
+    <div class="ask"><div class="lbl">Your input</div>
+      <table><tr><th>Cost</th><th class="c">DS</th><th class="c">Agency</th><th class="c">Guard</th></tr>
+        <tr><td>Monthly mobile data for duty use</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td></tr>
+        <tr><td>Power bank</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td></tr>
+        <tr><td>Phone damaged or lost on duty</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td></tr>
+        <tr><td>One-time device allowance</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td></tr>
+      </table></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">14.4</span><h4>Consent and privacy on a personal phone</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-supp">HR &amp; legal</span></div>
+    <p>Guards are trusting DS with a device that holds their family photos and messages. The consent screen will say plainly what is collected (only on shift, only inside the farm), what is never touched, how long data is kept and who sees it. Guards can see their own patrol record.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts">
+      <li>Consent wording reviewed by: ☐ DS legal ☐ agency ☐ both</li>
+      <li>Consent collected in the app, in the guard's language <span class="rtag">Recommended</span></li>
+      <li>What happens if a guard refuses consent: ☐ DS lends a phone ☐ other duties ☐ ________</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">14.5</span><h4>Settings the guard controls: allow, remind or flag?</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-adv">Insider</span><span class="chip p-mgmt">DSHQ Security GM</span></div>
+    <table>
+      <tr><th>The guard…</th><th>Our proposed handling</th><th class="c">Allow</th><th class="c">Remind</th><th class="c">Flag</th></tr>
+      <tr><td>Turns location off</td><td>Shift can't start; mid-shift, a reminder and the supervisor is told</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td></tr>
+      <tr><td>Turns data off / airplane mode</td><td>As in question 5.6: flag only when signal was available</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td></tr>
+      <tr><td>Has battery saver restricting the app</td><td>Step-by-step fix at onboarding; warning if it's turned on</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td></tr>
+      <tr><td>Changes the date or time by hand</td><td>Times are taken from GPS and the phone's internal clock; change flagged</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td></tr>
+      <tr><td>Has a fake-GPS app installed or enabled</td><td>Shift can't start until removed; supervisor told</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td></tr>
+      <tr><td>Uninstalls the app mid-shift</td><td>Unsynced data is lost; shows as "silent device" (question 7.6)</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td></tr>
+      <tr><td>Uses the phone for calls and video on duty</td><td>Allowed; battery shown on the supervisor's view</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td></tr>
+    </table>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">14.6</span><h4>New phone, shared phone, changed number</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-adv">Insider</span></div>
+    <p>Guards upgrade phones, share them with family, lose them, or change SIMs. Each guard should have <b>one active phone</b> at a time, and moving to a new one should be quick but checked.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts">
+      <li>Moving to a new phone is approved by: ☐ Supervisor ☐ Site Manager ☐ automatic after fingerprint and OTP</li>
+      <li>One phone may be registered to more than one guard: ☐ Never <span class="rtag">Recommended</span> ☐ Only with approval</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">14.7</span><h4>Phones that fail the security check through no fault of the guard</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-supp">DS IT &amp; InfoSec</span></div>
+    <p>Some budget phones come with modified software and fail integrity checks out of the box. Locking these guards out every night would be unfair, but letting the phones in weakens the anti-tampering protection the RFP asks for.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts">
+      <li>Such phones don't qualify; DS lends a phone <span class="rtag">Recommended</span></li>
+      <li>Allowed, with check-ins marked "partly verified"</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">14.8</span><h4>When a guard leaves</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-supp">Security agency</span><span class="chip p-supp">HR &amp; legal</span></div>
+    <p>The guard keeps their phone. Their access ends straight away on the server. If the phone is offline, the app locks itself when the last issued shift expires. All DS data in the app is removed the next time it connects. Their personal data is never touched.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Agreed</li><li>DS also needs confirmation that the app was removed: ☐ Yes ☐ No</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">14.9</span><h4>Supporting many phone models</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-supp">Appinventiv on-call</span><span class="chip p-supp">Field technician</span></div>
+    <p>With personal phones, support covers dozens of models. The RFP asks for a root-cause analysis within 48 hours to show whether the app or the phone is at fault. We can do that reliably for phones on the qualified list.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts">
+      <li>Service levels apply to phones on the qualified list; other phones get best-effort support <span class="rtag">Recommended</span></li>
+      <li>Phone hardware faults (screen, battery) are the guard's or agency's responsibility</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ 15. DEFAULTS & NEXT STEPS ============ -->
+<section class="section pb">
+  <div class="sec-head"><div class="sec-num">15</div><div><h2>Our recommended defaults &amp; next steps</h2><div class="lead">If a question is left open, this is what we will assume in our proposal, and we will say so clearly.</div></div></div>
   <table>
     <tr><th>#</th><th>Area</th><th>Default assumption</th></tr>
     <tr><td>1</td><td>Location</td><td>Phone's satellite GPS (works with no network), plus NFC tags; three verification levels on every check-in</td></tr>
     <tr><td>2</td><td>Offline</td><td>Phones and base camp work for 72 hours with no contact; rosters published 7 days ahead; supervisor hand-over code</td></tr>
     <tr><td>3</td><td>Data</td><td>Patrol records are never edited, only added; duty conflicts resolved by role, then time, always with notification</td></tr>
-    <tr><td>4</td><td>Phones</td><td>Company-issued Android model for the pilot</td></tr>
+    <tr><td>4</td><td>Phones</td><td>Company-issued Android model for the pilot; if personal phones, an Android work profile, a published minimum spec and a data allowance</td></tr>
     <tr><td>5</td><td>Infrastructure</td><td>Phones-only for the pilot; base camp or radio nodes decided per site after the coverage survey</td></tr>
     <tr><td>6</td><td>Alerts</td><td>WhatsApp + SMS fallback; "live" vs "recovered" labels; acknowledgement for critical alerts; disruption mode</td></tr>
     <tr><td>7</td><td>Fairness</td><td>Three-week calibration with no penalties; supervisor annotations; positive recognition</td></tr>
@@ -1451,6 +1780,8 @@
     <tr><td>10</td><td>Drones</td><td>Phase 1 exports gap locations and times only; no automatic launch</td></tr>
     <tr><td>11</td><td>Security</td><td>Guards see the next waypoint only; seal-then-lock on tamper; offline data auto-locks after the shift</td></tr>
     <tr><td>12</td><td>Commercial</td><td>Third-party usage billed at actual cost; SLA covers systems Appinventiv operates</td></tr>
+    <tr><td>13</td><td>Technology</td><td>Central tier in a dedicated DS AWS account (Mumbai); stack as in Figure 23 unless you have an approved list; code in DS repositories</td></tr>
+    <tr><td>14</td><td>App distribution</td><td>Private distribution through managed Google Play; the app enforces a minimum version before each shift</td></tr>
   </table>
 
   <h3 class="sub">Proposed next steps</h3>
