@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Patrol – Implementation Readiness Questionnaire | Appinventiv for DS Group</title>
+<style>
+  :root{
+    --ink:#18212f; --ink2:#4a5568; --ink3:#718096; --line:#e2e7ef; --bg2:#f6f8fb;
+    --navy:#14284b; --accent:#0b6e69; --accent-bg:#e7f4f2; --blue:#257de0;
+    --late:#d64545; --missed:#e2a400; --rest:#2e9e5b; --grey:#9aa4b2;
+    --p1:#b42318; --p2:#b54708; --p3:#475467;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif; color:var(--ink); line-height:1.55; font-size:14.5px; background:#fff}
+  .doc{max-width:900px; margin:0 auto; padding:0 44px 60px}
+  h1,h2,h3,h4{line-height:1.25; margin:0}
+  p{margin:0 0 10px}
+  .muted{color:var(--ink2)}
+  /* cover */
+  .cover{background:linear-gradient(140deg,#0f2142 0%,#14284b 55%,#0b6e69 130%); color:#fff; padding:70px 56px 56px; margin:0 -44px 0; min-height:100vh; display:flex; flex-direction:column; justify-content:space-between}
+  .cover .eyebrow{letter-spacing:.14em; text-transform:uppercase; font-size:12px; opacity:.8}
+  .cover h1{font-size:40px; margin:18px 0 14px; font-weight:700}
+  .cover .sub{font-size:18px; opacity:.92; max-width:620px}
+  .cover .meta{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; border-top:1px solid rgba(255,255,255,.25); padding-top:22px; font-size:13px}
+  .cover .meta b{display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; opacity:.7; font-weight:600; margin-bottom:4px}
+  .cover .stats{display:flex; gap:28px; margin:36px 0 0}
+  .cover .stat{border-left:3px solid #5fd3c7; padding-left:12px}
+  .cover .stat b{font-size:28px; display:block}
+  .cover .stat span{font-size:12.5px; opacity:.85}
+  /* sections */
+  .section{padding-top:48px}
+  .pb{break-before:page; page-break-before:always}
+  .sec-head{display:flex; gap:18px; align-items:flex-start; border-bottom:2px solid var(--navy); padding-bottom:14px; margin-bottom:18px}
+  .sec-num{font-size:44px; font-weight:800; color:var(--accent); line-height:1}
+  .sec-head h2{font-size:26px; color:var(--navy)}
+  .sec-head .lead{color:var(--ink2); margin-top:6px; font-size:15px}
+  h3.sub{font-size:17px; color:var(--navy); margin:22px 0 8px}
+  /* chips */
+  .chips{display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 0}
+  .chip{font-size:11.5px; padding:2px 9px; border-radius:999px; border:1px solid; white-space:nowrap}
+  .p-field{color:#1d4f91; border-color:#b8d2f3; background:#eef5fd}
+  .p-mgmt{color:#5b3cc4; border-color:#d4cbf5; background:#f4f1fd}
+  .p-supp{color:#0b6e69; border-color:#b5dfda; background:#ecf7f6}
+  .p-ext{color:#475467; border-color:#d0d5dd; background:#f5f6f8}
+  .p-adv{color:#b42318; border-color:#f5c2bd; background:#fdf1f0}
+  /* context box */
+  .context{background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:14px 0 18px}
+  .context h4{font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink3); margin-bottom:6px}
+  /* figure */
+  figure{margin:16px 0 18px; border:1px solid var(--line); border-radius:12px; padding:14px 14px 10px; background:#fff; break-inside:avoid}
+  figure svg{width:100%; height:auto; display:block}
+  figcaption{font-size:12.5px; color:var(--ink2); margin-top:8px; border-top:1px dashed var(--line); padding-top:8px}
+  figcaption b{color:var(--ink)}
+  /* question card */
+  .q{border:1px solid var(--line); border-radius:12px; padding:16px 18px 14px; margin:16px 0; break-inside:avoid; background:#fff}
+  .q-top{display:flex; gap:10px; align-items:baseline; flex-wrap:wrap}
+  .qid{font-weight:800; color:#fff; background:var(--navy); border-radius:6px; padding:1px 8px; font-size:12.5px}
+  .q h4{font-size:16px; color:var(--navy); flex:1; min-width:260px}
+  .prio{font-size:11px; font-weight:700; letter-spacing:.04em; border-radius:5px; padding:2px 7px; border:1px solid}
+  .prio.p1{color:var(--p1); border-color:#f5c2bd; background:#fdf1f0}
+  .prio.p2{color:var(--p2); border-color:#f7d7b0; background:#fef6ec}
+  .prio.p3{color:var(--p3); border-color:#d0d5dd; background:#f5f6f8}
+  .lbl{font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--ink3); margin:12px 0 3px}
+  .reco{background:var(--accent-bg); border-left:3px solid var(--accent); border-radius:6px; padding:8px 12px; margin-top:10px}
+  .reco .lbl{color:var(--accent); margin-top:0}
+  .ask{margin-top:10px}
+  .ask .lbl{color:var(--navy)}
+  ul.opts{list-style:none; padding:0; margin:4px 0 0}
+  ul.opts li{position:relative; padding:3px 0 3px 28px}
+  ul.opts li::before{content:""; position:absolute; left:2px; top:7px; width:14px; height:14px; border:1.6px solid #7b8798; border-radius:3px; background:#fff}
+  .rtag{font-size:10.5px; font-weight:700; color:var(--accent); border:1px solid #9fd2cc; background:#fff; border-radius:4px; padding:0 5px; margin-left:6px; white-space:nowrap}
+  .notes{border-bottom:1px solid #c9d1dc; height:24px; margin-top:6px; font-size:11.5px; color:var(--ink3)}
+  ol.qs{margin:4px 0 0; padding-left:20px}
+  ol.qs li{margin:3px 0}
+  /* tables */
+  table{border-collapse:collapse; width:100%; font-size:13px; margin:8px 0}
+  th,td{border:1px solid var(--line); padding:7px 8px; text-align:left; vertical-align:top}
+  th{background:var(--bg2); font-weight:700; color:var(--navy); font-size:12px}
+  td.c,th.c{text-align:center}
+  .good{color:var(--rest); font-weight:700} .mid{color:#b07d00; font-weight:700} .bad{color:var(--late); font-weight:700}
+  .hl{background:#fff6dc}
+  /* persona grid */
+  .pgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px}
+  .pc{border:1px solid var(--line); border-radius:10px; padding:10px 12px; break-inside:avoid; background:#fff}
+  .pc .av{width:30px; height:30px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; color:#fff; margin-right:8px; vertical-align:middle}
+  .pc b{font-size:13.5px}
+  .pc p{font-size:12.5px; color:var(--ink2); margin:6px 0 0}
+  .av.f{background:#257de0}.av.m{background:#6a4ce2}.av.s{background:#0b6e69}.av.e{background:#667085}.av.a{background:#d64545}
+  .glabel{font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ink3); margin:16px 0 0}
+  /* misc */
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  .card{border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:#fff}
+  .card h5{margin:0 0 6px; font-size:14px; color:var(--navy)}
+  .card ul{margin:0; padding-left:18px; font-size:13px}
+  .anatomy{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin:10px 0}
+  .anatomy div{border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:12.5px; background:#fff}
+  .anatomy b{display:block; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink3)}
+  .wa{max-width:400px; margin:0 auto; background:#e9e2d6; border-radius:14px; padding:14px}
+  .wa .bub{background:#fff; border-radius:10px 10px 10px 2px; padding:10px 12px; font-size:13px; box-shadow:0 1px 1px rgba(0,0,0,.08)}
+  .wa .bub .t{font-weight:700; color:#0b6e69}
+  .wa .bub .row{margin:2px 0}
+  .wa .time{font-size:10.5px; color:#8a8f98; text-align:right}
+  .footer{margin-top:40px; border-top:1px solid var(--line); padding-top:12px; font-size:12px; color:var(--ink3)}
+  .toc{columns:2; column-gap:30px; padding-left:18px; margin:8px 0}
+  .toc li{margin:4px 0; break-inside:avoid}
+  @page{size:A4; margin:14mm 12mm}
+  @media print{
+    .doc{padding:0 6px}
+    .cover{margin:0 -6px; min-height:calc(297mm - 28mm); border-radius:0}
+    .section{padding-top:0}
+    body{font-size:13px}
+  }
+  @media (max-width:720px){ .pgrid{grid-template-columns:1fr 1fr} .grid2{grid-template-columns:1fr} .anatomy{grid-template-columns:1fr 1fr} .doc{padding:0 16px 40px} .cover{margin:0 -16px; padding:40px 24px} }
+  svg text{font-family:"Inter","Segoe UI",system-ui,Arial,sans-serif}
+</style>
+</head>
+<body>
+<div class="doc">
+
+<!-- ============ COVER ============ -->
+<section class="cover">
+  <div>
+    <div class="eyebrow">Appinventiv &nbsp;·&nbsp; Response to RFP: Artificial Intelligence Patrol</div>
+    <h1>From 6 PM to 6 AM:<br>Implementation Readiness Questionnaire</h1>
+    <p class="sub">The questions we need answered so that the AI Patrol ecosystem works on the darkest, wettest, most disconnected night of the year, not just in a demo.</p>
+    <div class="stats">
+      <div class="stat"><b>11</b><span>areas of field reality</span></div>
+      <div class="stat"><b>82</b><span>scenario-led questions</span></div>
+      <div class="stat"><b>21</b><span>figures that set the context</span></div>
+      <div class="stat"><b>24</b><span>personas considered</span></div>
+    </div>
+  </div>
+  <div class="meta">
+    <div><b>Prepared for</b>DS Group · Security &amp; IT leadership</div>
+    <div><b>Prepared by</b>Appinventiv · AI Patrol solution team</div>
+    <div><b>Status</b>Draft for discussion · December 2026 · Confidential</div>
+  </div>
+</section>
+
+<!-- ============ LETTER ============ -->
+<section class="section pb">
+  <div class="sec-head"><div><h2>Why we are asking before we build</h2></div></div>
+  <p>Thank you for the detailed RFP. It is clear your team has already thought deeply about this problem: the randomised beats, the mixed GPS/QR check-ins, the escalation ladder and the Patrol Space-Time Prediction Overlay all point to an organisation that knows how patrols fail in practice.</p>
+  <p>The features themselves are well understood: a duty dashboard, a guard app, alerts and a prediction view. In our experience, the success of a system like this is decided somewhere else: in the twelve hours between fall-in and handover. The phone has no signal for hours, rain starts at 10:30 PM, a bicycle gets a puncture, a battery sits at 15%, a supervisor walks out of range just as an alert is sent, and someone outside the boundary is studying the patrol.</p>
+  <p>Before we commit to an architecture, a pilot plan and a price, we want to agree with you how the system should behave in each of these moments. The questions below are grouped into eleven areas. Each one:</p>
+  <div class="anatomy">
+    <div><b>1 · Situation</b>A real moment in the field, and who it affects</div>
+    <div><b>2 · Picture</b>A figure, where one helps, so we're looking at the same thing</div>
+    <div><b>3 · Why it matters</b>The effect on cost, accuracy, safety or adoption</div>
+    <div><b>4 · Our recommendation</b>What we would do, and why</div>
+    <div><b>5 · Your input</b>Tick an option, or tell us your way</div>
+  </div>
+  <p><b>How to answer.</b> Where you agree with our recommendation, a tick is enough. Each question has a priority:</p>
+  <p><span class="prio p1">P1</span> needed before we can design and price &nbsp; <span class="prio p2">P2</span> needed before the pilot starts &nbsp; <span class="prio p3">P3</span> helpful, can follow later</p>
+  <p class="muted">Where the RFP leaves a choice open, or two sections read differently, we have said so plainly and asked you to choose. Our aim is that nothing in our proposal surprises you later.</p>
+  <p class="muted">Every name, ID, number and map in this document is illustrative. None of it is DS Group data.</p>
+
+  <h3 class="sub">Contents</h3>
+  <ol class="toc" start="0">
+    <li>A night on the farm: the scenarios at a glance</li>
+    <li>The people this system must serve (and resist)</li>
+    <li>Your land, your nights, your risks</li>
+    <li>Connectivity, power &amp; the base camp</li>
+    <li>Duty allocation &amp; the roster's journey</li>
+    <li>The guard's night</li>
+    <li>Pace, modes of travel &amp; routes</li>
+    <li>Alerts &amp; escalation</li>
+    <li>Prediction engine &amp; the PSTPO</li>
+    <li>Cameras, drones, alarms &amp; future devices</li>
+    <li>Security, privacy &amp; compliance</li>
+    <li>Pilot, training &amp; adoption</li>
+    <li>Commercials, responsibilities &amp; governance</li>
+    <li>Our recommended defaults &amp; next steps</li>
+  </ol>
+</section>
+
+<!-- ============ NIGHT AT A GLANCE ============ -->
+<section class="section pb">
+  <div class="sec-head"><div class="sec-num">0</div><div><h2>A night on the farm</h2><div class="lead">One ordinary, imperfect night. Every marker on the chart is a question in this document.</div></div></div>
+  <figure>
+    <svg viewBox="0 0 760 345" role="img" aria-label="Timeline of one night from 6 PM to 6 AM showing events for guard, supervisor, site manager, network, weather and intruder">
+      <defs>
+        <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa4b2" stroke-width="2"/></pattern>
+      </defs>
+      <g font-size="10.5" fill="#4a5568">
+        <text x="153" y="22" text-anchor="middle">6 PM</text><text x="199" y="22" text-anchor="middle">7</text><text x="245" y="22" text-anchor="middle">8</text><text x="291" y="22" text-anchor="middle">9</text><text x="337" y="22" text-anchor="middle">10</text><text x="383" y="22" text-anchor="middle">11</text><text x="429" y="22" text-anchor="middle">12 AM</text><text x="475" y="22" text-anchor="middle">1</text><text x="521" y="22" text-anchor="middle">2</text><text x="567" y="22" text-anchor="middle">3</text><text x="613" y="22" text-anchor="middle">4</text><text x="659" y="22" text-anchor="middle">5</text><text x="705" y="22" text-anchor="middle">6 AM</text>
+      </g>
+      <g>
+        <rect x="0" y="30" width="760" height="50" fill="#f6f8fb"/><rect x="0" y="80" width="760" height="50" fill="#fff"/><rect x="0" y="130" width="760" height="50" fill="#f6f8fb"/><rect x="0" y="180" width="760" height="50" fill="#fff"/><rect x="0" y="230" width="760" height="50" fill="#f6f8fb"/><rect x="0" y="280" width="760" height="55" fill="#fdf3f2"/>
+      </g>
+      <g stroke="#e2e7ef">
+        <line x1="153" y1="30" x2="153" y2="335"/><line x1="199" y1="30" x2="199" y2="335"/><line x1="245" y1="30" x2="245" y2="335"/><line x1="291" y1="30" x2="291" y2="335"/><line x1="337" y1="30" x2="337" y2="335"/><line x1="383" y1="30" x2="383" y2="335"/><line x1="429" y1="30" x2="429" y2="335"/><line x1="475" y1="30" x2="475" y2="335"/><line x1="521" y1="30" x2="521" y2="335"/><line x1="567" y1="30" x2="567" y2="335"/><line x1="613" y1="30" x2="613" y2="335"/><line x1="659" y1="30" x2="659" y2="335"/><line x1="705" y1="30" x2="705" y2="335"/>
+      </g>
+      <g font-size="11.5" font-weight="700" fill="#14284b">
+        <text x="10" y="59">Guard</text><text x="10" y="109">Supervisor</text><text x="10" y="159">Site manager</text><text x="10" y="209">Network</text><text x="10" y="259">Weather</text><text x="10" y="311" fill="#b42318">Intruder</text>
+      </g>
+      <!-- network bar -->
+      <rect x="222" y="199" width="414" height="12" fill="url(#hatch)" stroke="#9aa4b2"/>
+      <!-- weather bar -->
+      <rect x="360" y="247" width="161" height="16" rx="3" fill="#cfe3f8" stroke="#7fb0e6"/>
+      <g font-size="10" fill="#18212f">
+        <!-- guard -->
+        <circle cx="141.5" cy="55" r="5.5" fill="#257de0"/><text x="136" y="44">Ready-for-duty check · 5.2</text>
+        <circle cx="252.8" cy="55" r="5.5" fill="#257de0"/><text x="252.8" y="72" text-anchor="middle">QR plate muddy · 5.4</text>
+        <circle cx="360" cy="55" r="5.5" fill="#2e9e5b"/><text x="360" y="44" text-anchor="middle">Meal break · 5.9</text>
+        <circle cx="413.8" cy="55" r="5.5" fill="#257de0"/><text x="413.8" y="72" text-anchor="middle">Puncture, walks on · 6.4</text>
+        <circle cx="486.5" cy="55" r="5.5" fill="#e2a400"/><text x="486.5" y="44" text-anchor="middle">Phone at 15% · 5.10</text>
+        <circle cx="697" cy="55" r="5.5" fill="#257de0"/><text x="705" y="72" text-anchor="end">Shift-end sync · 5.13</text>
+        <!-- supervisor -->
+        <circle cx="567" cy="105" r="5.5" fill="#6a4ce2"/><text x="567" y="123" text-anchor="middle">Out of signal; alert unseen · 7.4</text>
+        <!-- manager -->
+        <circle cx="153" cy="155" r="5.5" fill="#6a4ce2"/><text x="160" y="146">Absent guard: reassign · 4.3</text>
+        <circle cx="521" cy="155" r="5.5" fill="#6a4ce2"/><text x="521" y="173" text-anchor="middle">Gap predicted: approve action? · 8.5</text>
+        <!-- network -->
+        <circle cx="222" cy="205" r="5.5" fill="#667085"/>
+        <text x="429" y="193" text-anchor="middle">North block: no signal for 7 hours · 3.2</text>
+        <circle cx="636" cy="205" r="5.5" fill="#667085"/><text x="636" y="225" text-anchor="middle">Signal back: 7 h of data at once · 7.2</text>
+        <!-- weather -->
+        <text x="440" y="275" text-anchor="middle">Heavy rain: guards shelter · 7.10</text>
+        <!-- intruder -->
+        <circle cx="291" cy="306" r="5.5" fill="#d64545"/><text x="291" y="296" text-anchor="middle">Vehicle stops on boundary road · 2.3</text>
+        <circle cx="452" cy="306" r="5.5" fill="#d64545"/><text x="452" y="325" text-anchor="middle">Sound of cutting heard · 5.11</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 1 · One night, fourteen decisions.</b> None of these events is unusual. Each needs an agreed rule for what the app does, who is told, and what counts as compliant. The number after each label is the question that deals with it.</figcaption>
+  </figure>
+  <div class="context">
+    <h4>What we take from this</h4>
+    <p>The system will spend much of every night <b>partly blind</b>. Some guards will be out of signal, some data will arrive hours late, and some people who need an alert won't be reachable. A good design does not hide this. It shows on every screen how fresh the information is, and it gives every person a clear fallback.</p>
+  </div>
+</section>
+
+<!-- ============ PERSONAS ============ -->
+<section class="section pb">
+  <div class="sec-head"><div class="sec-num">1</div><div><h2>The people this system must serve (and resist)</h2><div class="lead">The RFP names the guards and the dashboards. We have also designed for everyone whose night or job this system will change, including the people who want it to fail.</div></div></div>
+
+  <div class="glabel">In the field</div>
+  <div class="pgrid">
+    <div class="pc"><span class="av f">FG</span><b>Foot guard</b><p>Night shift, may be on a personal phone, may not read English. Needs a clear "where next" and fair treatment. Adoption depends on this person.</p></div>
+    <div class="pc"><span class="av f">DH</span><b>Dog handler</b><p>Different pace, stops for the dog, one hand on the leash. Needs breaks that match the animal's needs.</p></div>
+    <div class="pc"><span class="av f">GM</span><b>Gunman / armed guard</b><p>Hands occupied, weapon accountability. The app must not need attention at the wrong moment.</p></div>
+    <div class="pc"><span class="av f">MP</span><b>Mobile (bike) patrol</b><p>Covers long beats fast. Vibration, mounting, punctures and fuel all matter.</p></div>
+    <div class="pc"><span class="av f">SV</span><b>Security supervisor</b><p>Roams between beats and is the first to be alerted, but is often out of signal too. Checks the guards and is checked.</p></div>
+    <div class="pc"><span class="av f">QR</span><b>Quick Reaction Team lead</b><p>Acts on predicted gaps and incidents. Not named in the RFP as a user, but the person who turns insight into action.</p></div>
+  </div>
+
+  <div class="glabel">Managing the operation</div>
+  <div class="pgrid">
+    <div class="pc"><span class="av m">JC</span><b>Site JCO</b><p>Runs the night on the ground and receives mid-level escalations. Needs summaries, not noise.</p></div>
+    <div class="pc"><span class="av m">SM</span><b>Site Security Manager</b><p>Builds rosters at the farm on weak connectivity. In practice the real "offline admin".</p></div>
+    <div class="pc"><span class="av m">RG</span><b>MP Security GM / AGM</b><p>Compares sites, spots patterns, handles serious escalations.</p></div>
+    <div class="pc"><span class="av m">HQ</span><b>DSHQ Security GM (Master Admin)</b><p>Owns the system, thresholds and PSTPO. Needs confidence that the picture is true.</p></div>
+    <div class="pc"><span class="av m">MG</span><b>DS Management</b><p>Needs evidence that losses are falling and the investment is working.</p></div>
+    <div class="pc"><span class="av m">PM</span><b>Plantation / farm manager</b><p>Knows the land: night irrigation, workers, maturity cycles, new or sold parcels.</p></div>
+  </div>
+
+  <div class="glabel">Supporting &amp; governing</div>
+  <div class="pgrid">
+    <div class="pc"><span class="av s">IT</span><b>DS IT &amp; Information Security</b><p>Owns AWS, Oracle and Snowflake, security standards and integration access.</p></div>
+    <div class="pc"><span class="av s">FT</span><b>Field technician</b><p>Keeps base-camp equipment, tags and power working through heat and monsoon.</p></div>
+    <div class="pc"><span class="av s">SA</span><b>Security agency (if contracted)</b><p>Recruits, replaces and pays guards. High turnover means frequent onboarding.</p></div>
+    <div class="pc"><span class="av s">HR</span><b>HR, legal &amp; data protection</b><p>Consent, tracking boundaries, data retention, and use of data in disciplinary or legal matters.</p></div>
+    <div class="pc"><span class="av s">OC</span><b>Appinventiv night on-call engineer</b><p>Must diagnose a problem at 2 AM, often without any live link to the site.</p></div>
+    <div class="pc"><span class="av s">DP</span><b>Drone operator (Phase 2)</b><p>Needs gap locations and time windows in a usable format, inside aviation rules.</p></div>
+  </div>
+
+  <div class="glabel">Outside DS Group</div>
+  <div class="pgrid">
+    <div class="pc"><span class="av e">PF</span><b>Police &amp; Forest Department</b><p>Receive theft reports. Evidence quality and format matter to them.</p></div>
+    <div class="pc"><span class="av e">IN</span><b>Insurer</b><p>May ask for proof that reasonable patrolling took place.</p></div>
+    <div class="pc"><span class="av e">NB</span><b>Neighbours &amp; villagers</b><p>Use paths near the boundary, may be seen by cameras, may be informants, or the opposite.</p></div>
+  </div>
+
+  <div class="glabel">The adversary (we design against them)</div>
+  <div class="pgrid">
+    <div class="pc"><span class="av a">OG</span><b>Organised theft gang</b><p>Watches by day, strikes at night, learns patterns, may cut power or bribe insiders.</p></div>
+    <div class="pc"><span class="av a">IG</span><b>Insider guard</b><p>Wants to rest, or sells timings. Photocopies QR codes, fakes GPS, switches off data, hands the phone to someone else.</p></div>
+    <div class="pc"><span class="av a">CS</span><b>Colluding supervisor</b><p>Ignores alerts, edits rosters, creates gaps deliberately.</p></div>
+  </div>
+  <p class="muted" style="margin-top:14px">Each question below is tagged with the people it affects most.</p>
+</section>
+
+<!-- ============ 2. LAND ============ -->
+<section class="section pb">
+  <div class="sec-head"><div class="sec-num">2</div><div><h2>Your land, your nights, your risks</h2><div class="lead">Everything we design is sized from the ground truth: area, boundaries, tracks, people and seasons.</div></div></div>
+
+  <figure>
+    <svg viewBox="0 0 760 300" role="img" aria-label="Site anatomy: site, land blocks, beats and waypoints on an illustrative map">
+      <g font-size="11.5">
+        <rect x="16" y="24" width="230" height="50" rx="8" fill="#14284b"/><text x="30" y="45" fill="#fff" font-weight="700">Site</text><text x="30" y="62" fill="#cfd8e6">5 sites, 150–300 km apart</text>
+        <rect x="36" y="88" width="210" height="50" rx="8" fill="#2c4a7c"/><text x="50" y="109" fill="#fff" font-weight="700">Land block</text><text x="50" y="126" fill="#dbe4f2">Parcels within a site</text>
+        <rect x="56" y="152" width="190" height="50" rx="8" fill="#257de0"/><text x="70" y="173" fill="#fff" font-weight="700">Beat</text><text x="70" y="190" fill="#e8f1fc">One patrol loop</text>
+        <rect x="76" y="216" width="170" height="50" rx="8" fill="#e7f0fb" stroke="#257de0"/><text x="90" y="237" fill="#14284b" font-weight="700">Waypoint</text><text x="90" y="254" fill="#4a5568">A check-in point</text>
+      </g>
+      <path d="M300,62 L700,40 L732,232 L520,262 L320,250 Z" fill="#eef5ec" stroke="#8fb08d" stroke-width="1.5"/>
+      <line x1="512" y1="48" x2="518" y2="258" stroke="#8fb08d" stroke-dasharray="4 3"/>
+      <path d="M280,288 L750,262" stroke="#b9a37f" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <text x="690" y="284" font-size="10.5" fill="#7a6640">Public road</text>
+      <path d="M320,75 L500,64 L503,155 L505,240 L420,240 L335,236 L328,155 Z" fill="none" stroke="#257de0" stroke-width="2.5"/>
+      <path d="M528,60 L688,52 L712,220 L530,246 Z" fill="none" stroke="#f47230" stroke-width="2.5"/>
+      <g fill="#fff" stroke="#257de0" stroke-width="2">
+        <circle cx="320" cy="75" r="5"/><circle cx="410" cy="69" r="5"/><circle cx="500" cy="64" r="5"/><circle cx="503" cy="155" r="5"/><circle cx="505" cy="240" r="5"/><circle cx="420" cy="240" r="5"/><circle cx="335" cy="236" r="5"/><circle cx="328" cy="155" r="5"/>
+      </g>
+      <g fill="#fff" stroke="#f47230" stroke-width="2"><circle cx="528" cy="60" r="5"/><circle cx="688" cy="52" r="5"/><circle cx="712" cy="220" r="5"/><circle cx="530" cy="246" r="5"/><circle cx="700" cy="136" r="5"/></g>
+      <g font-size="10" fill="#14284b"><text x="308" y="68">W1</text><text x="404" y="61">W2</text><text x="486" y="57">W3</text><text x="482" y="159">W4</text><text x="488" y="232">W5</text><text x="414" y="232">W6</text><text x="340" y="229">W7</text><text x="336" y="159">W8</text></g>
+      <text x="410" y="150" font-size="12" font-weight="700" fill="#2c6b2a" text-anchor="middle">Land block A</text><text x="410" y="166" font-size="10.5" fill="#257de0" text-anchor="middle">Beat A-1 (8 waypoints)</text>
+      <text x="618" y="150" font-size="12" font-weight="700" fill="#2c6b2a" text-anchor="middle">Land block B</text><text x="618" y="166" font-size="10.5" fill="#c4561f" text-anchor="middle">Beat B-1</text>
+      <rect x="452" y="264" width="22" height="16" fill="#14284b"/><text x="440" y="296" font-size="10.5" fill="#14284b">Base camp</text>
+      <path d="M518,258 l0,-8" stroke="#b42318" stroke-width="3"/><text x="526" y="256" font-size="10" fill="#b42318">Gate</text>
+    </svg>
+    <figcaption><b>Figure 2 · How we understand your land (illustrative).</b> The RFP describes a four-level hierarchy. Beats, waypoints, gates, tracks and base camps decide almost every design number: route length, travel times, radio coverage and alert thresholds.</figcaption>
+  </figure>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">2.1</span><h4>Site profile, for all five sites</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-mgmt">Site Security Manager</span><span class="chip p-mgmt">Plantation manager</span></div>
+    <div class="lbl">Why it matters</div>
+    <p>The pilot block is 9.2 acres. The other sites may be many times larger. Radio coverage, base-camp hardware, prediction granularity and the cost of rolling out all scale with these numbers.</p>
+    <div class="ask"><div class="lbl">Your input · please fill in, approximate figures are fine</div>
+      <table>
+        <tr><th>Site</th><th>Area (acres)</th><th>Land blocks</th><th>Beats</th><th>Waypoints</th><th>Guards / night</th><th>Boundary (fence / wall / trench / open)</th><th>Gates &amp; vehicle tracks</th></tr>
+        <tr><td>Site 1 (Kaudiya, pilot)</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>Site 2</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>Site 3</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>Site 4</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>Site 5</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">2.2</span><h4>Terrain, tree cover and natural obstacles</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-field">Mobile patrol</span></div>
+    <div class="lbl">The situation</div>
+    <p>A mature canopy, water channels, slopes and tall grass all slow guards down. Dense tree cover also weakens <i>both</i> mobile signal and satellite GPS accuracy, particularly at night and in rain.</p>
+    <div class="reco"><div class="lbl">Our recommendation</div>Share the plantation layout (tree age and height by block, row or mixed planting, water bodies), and mark stretches that are hard to cross in the monsoon. We use it to set GPS tolerances and travel times per beat, not one figure for the whole site.</div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Layout maps / survey drawings available and can be shared</li><li>Partial information; we can walk the site with you</li><li>Not available; please include a field survey in the pilot</li></ul></div>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 760 235" role="img" aria-label="Illustrative two-night theft pattern">
+      <g font-size="10.5" fill="#4a5568"><text x="120" y="22" text-anchor="middle">6 PM</text><text x="270" y="22" text-anchor="middle">9 PM</text><text x="420" y="22" text-anchor="middle">12 AM</text><text x="570" y="22" text-anchor="middle">3 AM</text><text x="720" y="22" text-anchor="middle">6 AM</text></g>
+      <rect x="10" y="36" width="96" height="44" rx="6" fill="#fdf1f0" stroke="#f5c2bd"/><text x="58" y="54" font-size="10.5" text-anchor="middle" fill="#b42318" font-weight="700">Day 1 · Night 1</text><text x="58" y="70" font-size="9.5" text-anchor="middle" fill="#4a5568">"Interested in buying"</text>
+      <line x1="120" y1="58" x2="720" y2="58" stroke="#c9d1dc" stroke-width="2"/>
+      <text x="10" y="132" font-size="11" font-weight="700" fill="#14284b">Night 2</text>
+      <line x1="120" y1="128" x2="720" y2="128" stroke="#c9d1dc" stroke-width="2"/>
+      <text x="10" y="100" font-size="11" font-weight="700" fill="#14284b"></text>
+      <text x="112" y="50" font-size="10.5" font-weight="700" fill="#14284b" text-anchor="end"></text>
+      <circle cx="470" cy="58" r="7" fill="#fff" stroke="#d64545" stroke-width="3"/><text x="470" y="44" font-size="10.5" text-anchor="middle" fill="#18212f">1 AM · tree partly cut, left standing</text>
+      <circle cx="578" cy="58" r="6" fill="#257de0"/><text x="578" y="80" font-size="10.5" text-anchor="middle" fill="#18212f">3:10 AM · guard passes nearby: does anyone notice?</text>
+      <circle cx="445" cy="128" r="7" fill="#d64545"/><text x="445" y="114" font-size="10.5" text-anchor="middle" fill="#18212f">12:30 AM · tree felled &amp; cut up</text>
+      <circle cx="520" cy="128" r="7" fill="#d64545"/><text x="560" y="150" font-size="10.5" text-anchor="middle" fill="#18212f">1:30 AM · carried on foot to a road pickup</text>
+      <rect x="120" y="174" width="600" height="50" rx="8" fill="#e7f4f2" stroke="#9fd2cc"/>
+      <text x="420" y="195" font-size="11.5" text-anchor="middle" fill="#0b6e69" font-weight="700">If the guard can report "tree damage" with a photo and location on Night 1,</text>
+      <text x="420" y="213" font-size="11.5" text-anchor="middle" fill="#0b6e69">Night 2 becomes a planned response: QRT, extra beat, alarm or drone. The prediction engine learns from it.</text>
+    </svg>
+    <figcaption><b>Figure 3 · A pattern reported in high-value tree plantations in India.</b> Public reports describe daytime scouting under a buying pretext, partial cutting on one night with removal the next, and head-loads carried to a vehicle on a road. Theft has also happened while guards were on duty. Your own history matters more than these reports.</figcaption>
+  </figure>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">2.3</span><h4>Your theft history and methods seen</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-mgmt">DSHQ Security GM</span><span class="chip p-adv">Organised gang</span><span class="chip p-adv">Insider</span></div>
+    <div class="lbl">Why it matters</div>
+    <p>The prediction engine needs to know what an incident looks like, and the app needs to capture its early signs. Without examples from your sites, "risk" is only a guess.</p>
+    <div class="reco"><div class="lbl">Our recommendation</div>Share an anonymised incident log (date, time window, block, method, entry and exit route, whether insiders were involved). We will also add a structured "observation" report (tree damage, digging, footprints, cut fence, vehicle seen) so early signs are recorded the same way every time.</div>
+    <div class="ask"><div class="lbl">Your input · which have you experienced? (tick all)</div><ul class="opts">
+      <li>Daytime scouting or visitors asking about trees</li><li>Partial cutting on one night, removal on another</li><li>Head-loads carried to a vehicle on a road or track</li><li>Fence cut or boundary breached at the same spot repeatedly</li><li>Theft while guards were on duty / suspected insider help</li><li>Power cut or lights out shortly before an incident</li><li>Other (please describe)</li></ul>
+      <ul class="opts"><li>An incident log can be shared (anonymised)</li><li>We prefer to walk you through it verbally</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">2.4</span><h4>Who else is legitimately on the land at night?</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-mgmt">Plantation manager</span><span class="chip p-ext">Neighbours</span></div>
+    <div class="lbl">The situation</div>
+    <p>Irrigation staff, labour quarters, villagers using a traditional right-of-way, grazing animals, Forest Department visits. A guard who stops to check a person is doing their job, but the system will see "loitering". Later, cameras and drones will flag these people as intruders.</p>
+    <div class="reco"><div class="lbl">Our recommendation</div>An "authorised night presence" list per site (who, where, when), so guards can log "known person checked" and nobody is wrongly penalised. The same list will later reduce false camera alarms.</div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Yes, regular night activity exists (please list)</li><li>Rare and ad-hoc</li><li>No one other than security</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">2.5</span><h4>Daytime: in scope or not?</h4><span class="prio p3">P3</span></div>
+    <div class="chips"><span class="chip p-mgmt">Site Security Manager</span><span class="chip p-adv">Organised gang</span></div>
+    <div class="lbl">Why it matters</div><p>The RFP focuses on the 6 PM – 6 AM shift. Planning for theft often happens in daylight. A simple visitor and vehicle log at the gate, kept in the same system, would give the prediction engine a valuable early signal.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Night patrol only for now</li><li>Add a simple day visitor / vehicle log <span class="rtag">Recommended as an option</span></li><li>Day patrols as well (same rules, different hours)</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">2.6</span><h4>How patrolling works today</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-field">Supervisor</span></div>
+    <p>Paper registers? Guard-tour batons? Walkie-talkies? Phone calls to the supervisor? What works, and what do guards already work around? Our system should replace habits gently, not fight them.</p>
+    <div class="reco"><div class="lbl">Our recommendation</div>Allow our team to <b>walk one full night shift</b> with your guards at the pilot site before final design. Little else gives us as much insight.</div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Agreed, a night walk can be arranged</li><li>A daytime walkthrough only</li><li>Not possible; we will share current SOPs in writing</li></ul></div>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 760 196" role="img" aria-label="Illustrative seasonal calendar">
+      <g font-size="10.5" fill="#4a5568" text-anchor="middle"><text x="175" y="18">Jan</text><text x="225" y="18">Feb</text><text x="275" y="18">Mar</text><text x="325" y="18">Apr</text><text x="375" y="18">May</text><text x="425" y="18">Jun</text><text x="475" y="18">Jul</text><text x="525" y="18">Aug</text><text x="575" y="18">Sep</text><text x="625" y="18">Oct</text><text x="675" y="18">Nov</text><text x="725" y="18">Dec</text></g>
+      <g font-size="11" fill="#14284b" font-weight="600"><text x="8" y="45">Monsoon</text><text x="8" y="77">Peak heat</text><text x="8" y="109">Fog &amp; cold nights</text><text x="8" y="141">Festival leave</text><text x="8" y="173">Theft risk: yours</text></g>
+      <rect x="402" y="28" width="196" height="26" rx="4" fill="#cfe3f8" stroke="#7fb0e6"/><text x="500" y="45" font-size="10" text-anchor="middle" fill="#14284b">signal &amp; GPS loss, wet plates, shelter</text>
+      <rect x="302" y="60" width="146" height="26" rx="4" fill="#fde0cf" stroke="#f4a37a"/><text x="375" y="77" font-size="10" text-anchor="middle" fill="#14284b">phones overheat, slower pace</text>
+      <rect x="152" y="92" width="46" height="26" rx="4" fill="#e3e6ea" stroke="#b5bcc7"/><rect x="702" y="92" width="46" height="26" rx="4" fill="#e3e6ea" stroke="#b5bcc7"/>
+      <rect x="252" y="124" width="46" height="26" rx="4" fill="#e6defa" stroke="#b6a5ee"/><rect x="602" y="124" width="96" height="26" rx="4" fill="#e6defa" stroke="#b6a5ee"/><text x="650" y="141" font-size="10" text-anchor="middle" fill="#14284b">absenteeism</text>
+      <g fill="none" stroke="#c9d1dc" stroke-dasharray="3 3"><rect x="152" y="156" width="596" height="26" rx="4"/></g>
+      <text x="450" y="173" font-size="10.5" text-anchor="middle" fill="#718096">? please mark the months of highest risk (maturity, harvest, known incidents)</text>
+    </svg>
+    <figcaption><b>Figure 4 · The year shapes the night (typical central-India pattern, illustrative).</b> Rules that are fair in January may be unfair in August. We want to know which months matter most to you.</figcaption>
+  </figure>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">2.7</span><h4>Seasonal rules</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-mgmt">DSHQ Security GM</span><span class="chip p-field">Foot guard</span></div>
+    <p>Should travel times, alert thresholds and patrol frequency change by season (monsoon, peak heat, fog) or during high-risk months?</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Yes, seasonal profiles, switched on by the Master Admin <span class="rtag">Recommended</span></li><li>One set of rules all year</li><li>Decide after the pilot</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ 3. CONNECTIVITY ============ -->
+<section class="section pb">
+  <div class="sec-head"><div class="sec-num">3</div><div><h2>Connectivity, power &amp; the base camp</h2><div class="lead">The RFP rightly asks for an offline-first system. Here we agree what "offline" really means at your sites, and how long it can last.</div></div></div>
+
+  <figure>
+    <svg viewBox="0 0 760 235" role="img" aria-label="Three tiers: guard phone, base camp, DS cloud, with the links that can break">
+      <rect x="20" y="40" width="190" height="100" rx="12" fill="#eef5fd" stroke="#257de0" stroke-width="1.5"/>
+      <text x="115" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#14284b">Guard's phone</text>
+      <text x="115" y="86" text-anchor="middle" font-size="10.5" fill="#4a5568">Duty, route, check-ins, rules</text>
+      <text x="115" y="118" text-anchor="middle" font-size="10.5" fill="#1d4f91" font-weight="700">Must work alone: whole shift +</text>
+      <rect x="285" y="40" width="190" height="100" rx="12" fill="#ecf7f6" stroke="#0b6e69" stroke-width="1.5"/>
+      <text x="380" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#14284b">Base camp (optional)</text>
+      <text x="380" y="86" text-anchor="middle" font-size="10.5" fill="#4a5568">Local server, Wi-Fi, alerts</text>
+      <text x="380" y="118" text-anchor="middle" font-size="10.5" fill="#0b6e69" font-weight="700">Must work alone: days?</text>
+      <rect x="550" y="40" width="190" height="100" rx="12" fill="#f4f1fd" stroke="#6a4ce2" stroke-width="1.5"/>
+      <text x="645" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#14284b">DS cloud / HQ</text>
+      <text x="645" y="86" text-anchor="middle" font-size="10.5" fill="#4a5568">Dashboards, AI, Oracle, Snowflake</text>
+      <text x="645" y="118" text-anchor="middle" font-size="10.5" fill="#5b3cc4" font-weight="700">Always on</text>
+      <line x1="210" y1="90" x2="285" y2="90" stroke="#d64545" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="475" y1="90" x2="550" y2="90" stroke="#d64545" stroke-width="2" stroke-dasharray="5 4"/>
+      <g stroke="#d64545" stroke-width="3"><line x1="241" y1="83" x2="253" y2="97"/><line x1="253" y1="83" x2="241" y2="97"/><line x1="506" y1="83" x2="518" y2="97"/><line x1="518" y1="83" x2="506" y2="97"/></g>
+      <text x="247" y="34" text-anchor="middle" font-size="10" fill="#b42318">Out of local range</text>
+      <text x="512" y="34" text-anchor="middle" font-size="10" fill="#b42318">Tower down · rain · cut</text>
+      <path d="M115,140 C115,205 645,205 645,140" fill="none" stroke="#d64545" stroke-width="2" stroke-dasharray="5 4"/>
+      <text x="380" y="196" text-anchor="middle" font-size="10.5" fill="#b42318">Direct 4G from the field: absent in dead zones, often for hours</text>
+      <text x="380" y="222" text-anchor="middle" font-size="11" fill="#14284b" font-weight="600">Any of these links can be down at any time. Each tier must keep working and catch up later.</text>
+    </svg>
+    <figcaption><b>Figure 5 · Three tiers, three ways to be cut off.</b> Data moves when a link exists and waits safely when it doesn't. What we need from you is how long each tier must manage on its own.</figcaption>
+  </figure>
+
+  <figure>
+    <svg viewBox="0 0 760 285" role="img" aria-label="Illustrative signal coverage map of one beat">
+      <g stroke="#fff" stroke-width="2">
+        <!-- rows: S strong W weak N none -->
+        <g transform="translate(40,20)">
+          <!-- row 0 SSSWWNNNWWSS -->
+          <rect x="0" y="0" width="40" height="28" fill="#cdebd8"/><rect x="40" y="0" width="40" height="28" fill="#cdebd8"/><rect x="80" y="0" width="40" height="28" fill="#cdebd8"/><rect x="120" y="0" width="40" height="28" fill="#f8e3ae"/><rect x="160" y="0" width="40" height="28" fill="#f8e3ae"/><rect x="200" y="0" width="40" height="28" fill="#e1e5ea"/><rect x="240" y="0" width="40" height="28" fill="#e1e5ea"/><rect x="280" y="0" width="40" height="28" fill="#e1e5ea"/><rect x="320" y="0" width="40" height="28" fill="#f8e3ae"/><rect x="360" y="0" width="40" height="28" fill="#f8e3ae"/><rect x="400" y="0" width="40" height="28" fill="#cdebd8"/><rect x="440" y="0" width="40" height="28" fill="#cdebd8"/>
+          <!-- row1 SSWWNNNNNWWS -->
+          <rect x="0" y="28" width="40" height="28" fill="#cdebd8"/><rect x="40" y="28" width="40" height="28" fill="#cdebd8"/><rect x="80" y="28" width="40" height="28" fill="#f8e3ae"/><rect x="120" y="28" width="40" height="28" fill="#f8e3ae"/><rect x="160" y="28" width="40" height="28" fill="#e1e5ea"/><rect x="200" y="28" width="40" height="28" fill="#e1e5ea"/><rect x="240" y="28" width="40" height="28" fill="#e1e5ea"/><rect x="280" y="28" width="40" height="28" fill="#e1e5ea"/><rect x="320" y="28" width="40" height="28" fill="#e1e5ea"/><rect x="360" y="28" width="40" height="28" fill="#f8e3ae"/><rect x="400" y="28" width="40" height="28" fill="#f8e3ae"/><rect x="440" y="28" width="40" height="28" fill="#cdebd8"/>
+          <!-- row2 SWWNNNNNNWWS -->
+          <rect x="0" y="56" width="40" height="28" fill="#cdebd8"/><rect x="40" y="56" width="40" height="28" fill="#f8e3ae"/><rect x="80" y="56" width="40" height="28" fill="#f8e3ae"/><rect x="120" y="56" width="40" height="28" fill="#e1e5ea"/><rect x="160" y="56" width="40" height="28" fill="#e1e5ea"/><rect x="200" y="56" width="40" height="28" fill="#e1e5ea"/><rect x="240" y="56" width="40" height="28" fill="#e1e5ea"/><rect x="280" y="56" width="40" height="28" fill="#e1e5ea"/><rect x="320" y="56" width="40" height="28" fill="#e1e5ea"/><rect x="360" y="56" width="40" height="28" fill="#f8e3ae"/><rect x="400" y="56" width="40" height="28" fill="#f8e3ae"/><rect x="440" y="56" width="40" height="28" fill="#cdebd8"/>
+          <!-- row3 SWWNNNNNNNWW -->
+          <rect x="0" y="84" width="40" height="28" fill="#cdebd8"/><rect x="40" y="84" width="40" height="28" fill="#f8e3ae"/><rect x="80" y="84" width="40" height="28" fill="#f8e3ae"/><rect x="120" y="84" width="40" height="28" fill="#e1e5ea"/><rect x="160" y="84" width="40" height="28" fill="#e1e5ea"/><rect x="200" y="84" width="40" height="28" fill="#e1e5ea"/><rect x="240" y="84" width="40" height="28" fill="#e1e5ea"/><rect x="280" y="84" width="40" height="28" fill="#e1e5ea"/><rect x="320" y="84" width="40" height="28" fill="#e1e5ea"/><rect x="360" y="84" width="40" height="28" fill="#e1e5ea"/><rect x="400" y="84" width="40" height="28" fill="#f8e3ae"/><rect x="440" y="84" width="40" height="28" fill="#f8e3ae"/>
+          <!-- row4 WWNNNNNNNWWS -->
+          <rect x="0" y="112" width="40" height="28" fill="#f8e3ae"/><rect x="40" y="112" width="40" height="28" fill="#f8e3ae"/><rect x="80" y="112" width="40" height="28" fill="#e1e5ea"/><rect x="120" y="112" width="40" height="28" fill="#e1e5ea"/><rect x="160" y="112" width="40" height="28" fill="#e1e5ea"/><rect x="200" y="112" width="40" height="28" fill="#e1e5ea"/><rect x="240" y="112" width="40" height="28" fill="#e1e5ea"/><rect x="280" y="112" width="40" height="28" fill="#e1e5ea"/><rect x="320" y="112" width="40" height="28" fill="#e1e5ea"/><rect x="360" y="112" width="40" height="28" fill="#f8e3ae"/><rect x="400" y="112" width="40" height="28" fill="#f8e3ae"/><rect x="440" y="112" width="40" height="28" fill="#cdebd8"/>
+          <!-- row5 SWWWNNNNWWSS -->
+          <rect x="0" y="140" width="40" height="28" fill="#cdebd8"/><rect x="40" y="140" width="40" height="28" fill="#f8e3ae"/><rect x="80" y="140" width="40" height="28" fill="#f8e3ae"/><rect x="120" y="140" width="40" height="28" fill="#f8e3ae"/><rect x="160" y="140" width="40" height="28" fill="#e1e5ea"/><rect x="200" y="140" width="40" height="28" fill="#e1e5ea"/><rect x="240" y="140" width="40" height="28" fill="#e1e5ea"/><rect x="280" y="140" width="40" height="28" fill="#e1e5ea"/><rect x="320" y="140" width="40" height="28" fill="#f8e3ae"/><rect x="360" y="140" width="40" height="28" fill="#f8e3ae"/><rect x="400" y="140" width="40" height="28" fill="#cdebd8"/><rect x="440" y="140" width="40" height="28" fill="#cdebd8"/>
+          <!-- row6 SSSWWWWWWSSS -->
+          <rect x="0" y="168" width="40" height="28" fill="#cdebd8"/><rect x="40" y="168" width="40" height="28" fill="#cdebd8"/><rect x="80" y="168" width="40" height="28" fill="#cdebd8"/><rect x="120" y="168" width="40" height="28" fill="#f8e3ae"/><rect x="160" y="168" width="40" height="28" fill="#f8e3ae"/><rect x="200" y="168" width="40" height="28" fill="#f8e3ae"/><rect x="240" y="168" width="40" height="28" fill="#f8e3ae"/><rect x="280" y="168" width="40" height="28" fill="#f8e3ae"/><rect x="320" y="168" width="40" height="28" fill="#f8e3ae"/><rect x="360" y="168" width="40" height="28" fill="#cdebd8"/><rect x="400" y="168" width="40" height="28" fill="#cdebd8"/><rect x="440" y="168" width="40" height="28" fill="#cdebd8"/>
+          <!-- row7 SSSSSWWSSSSS -->
+          <rect x="0" y="196" width="40" height="28" fill="#cdebd8"/><rect x="40" y="196" width="40" height="28" fill="#cdebd8"/><rect x="80" y="196" width="40" height="28" fill="#cdebd8"/><rect x="120" y="196" width="40" height="28" fill="#cdebd8"/><rect x="160" y="196" width="40" height="28" fill="#cdebd8"/><rect x="200" y="196" width="40" height="28" fill="#f8e3ae"/><rect x="240" y="196" width="40" height="28" fill="#f8e3ae"/><rect x="280" y="196" width="40" height="28" fill="#cdebd8"/><rect x="320" y="196" width="40" height="28" fill="#cdebd8"/><rect x="360" y="196" width="40" height="28" fill="#cdebd8"/><rect x="400" y="196" width="40" height="28" fill="#cdebd8"/><rect x="440" y="196" width="40" height="28" fill="#cdebd8"/>
+        </g>
+      </g>
+      <rect x="60" y="36" width="440" height="192" rx="10" fill="none" stroke="#14284b" stroke-width="2.5"/>
+      <g fill="#fff" stroke="#14284b" stroke-width="2"><circle cx="60" cy="36" r="6"/><circle cx="280" cy="36" r="6"/><circle cx="500" cy="36" r="6"/><circle cx="500" cy="132" r="6"/><circle cx="500" cy="228" r="6"/><circle cx="280" cy="228" r="6"/><circle cx="60" cy="228" r="6"/><circle cx="60" cy="132" r="6"/></g>
+      <g font-size="11"><rect x="560" y="40" width="18" height="14" fill="#cdebd8"/><text x="586" y="52">Usable 4G</text>
+        <rect x="560" y="64" width="18" height="14" fill="#f8e3ae"/><text x="586" y="76">Weak / patchy</text>
+        <rect x="560" y="88" width="18" height="14" fill="#e1e5ea"/><text x="586" y="100">No signal</text>
+        <circle cx="569" cy="121" r="6" fill="#fff" stroke="#14284b" stroke-width="2"/><text x="586" y="125">Waypoint</text>
+        <line x1="560" y1="144" x2="578" y2="144" stroke="#14284b" stroke-width="2.5"/><text x="586" y="148">Patrol route</text>
+      </g>
+      <text x="560" y="180" font-size="10.5" fill="#718096">Illustrative only. The real map</text>
+      <text x="560" y="195" font-size="10.5" fill="#718096">comes from walking each beat at</text>
+      <text x="560" y="210" font-size="10.5" fill="#718096">night with a signal logger.</text>
+      <text x="280" y="270" font-size="11" text-anchor="middle" fill="#14284b" font-weight="600">On this beat, W2 and W4 sit in dead zones: check-ins there are always offline.</text>
+    </svg>
+    <figcaption><b>Figure 6 · What a coverage survey gives us.</b> It decides where offline check-ins are normal, where alerts can travel live, and whether field radio nodes are worth their cost.</figcaption>
+  </figure>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">3.1</span><h4>Permission for a night-time connectivity survey</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-supp">Field technician</span><span class="chip p-mgmt">Site Security Manager</span></div>
+    <div class="lbl">Why it matters</div><p>Without a measured coverage map, every architecture choice and its cost is guesswork. A wrong assumption here is the most expensive one to correct later.</p>
+    <div class="reco"><div class="lbl">Our recommendation</div>Make the survey "week 0" of the pilot: walk every beat once at night with each mobile operator's SIM. Sites 2–5 are surveyed just before their rollout.</div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Agreed, include in pilot scope <span class="rtag">Recommended</span></li><li>We have coverage data already (please share)</li><li>Survey not possible; design for worst case</li></ul>
+      <p style="margin-top:6px">Mobile operators that work at the sites today:&nbsp; ☐ Jio &nbsp; ☐ Airtel &nbsp; ☐ Vi &nbsp; ☐ BSNL</p></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">3.2</span><h4>The longest silence: how long can a site be cut off?</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-mgmt">Site Security Manager</span><span class="chip p-supp">DS IT</span></div>
+    <p>Rain, tower power failures, cable cuts or an unpaid connection can stop all data from a site. The answer sets how much a phone and a base camp must store, how long login credentials stay valid offline, and how far ahead rosters must be sent.</p>
+    <div class="ask"><div class="lbl">Your input · longest outage you've seen at any site</div><ul class="opts"><li>Under 6 hours</li><li>Up to 24 hours</li><li>Up to 3 days</li><li>A week or more</li></ul>
+    <div class="lbl">And the system should keep working for</div><ul class="opts"><li>One shift (12 h)</li><li>72 hours <span class="rtag">Recommended baseline</span></li><li>7 days</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">3.3</span><h4>Base camp: power, shelter and a place to assemble</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-supp">Field technician</span><span class="chip p-field">Foot guard</span></div>
+    <p>Is there a guarded building at each site with mains power (hours per day), a generator or solar? Do guards assemble there at the start and end of the shift?</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Yes, at all sites (mains + backup)</li><li>At some sites (please specify)</li><li>No fixed base camp</li></ul></div>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 760 300" role="img" aria-label="Threats to a base camp server and baseline protections">
+      <rect x="290" y="105" width="180" height="90" rx="12" fill="#14284b"/>
+      <text x="380" y="135" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Base camp server</text>
+      <text x="380" y="155" text-anchor="middle" font-size="10" fill="#cfd8e6">Holds patrol data, beat maps,</text>
+      <text x="380" y="169" text-anchor="middle" font-size="10" fill="#cfd8e6">and perhaps predicted gaps:</text>
+      <text x="380" y="183" text-anchor="middle" font-size="10" fill="#ffcf8a" font-weight="700">valuable to an adversary</text>
+      <g stroke="#d64545" stroke-width="1.5" fill="none"><line x1="290" y1="115" x2="215" y2="58"/><line x1="380" y1="105" x2="380" y2="50"/><line x1="470" y1="115" x2="560" y2="55"/><line x1="470" y1="150" x2="560" y2="150"/><line x1="470" y1="185" x2="560" y2="245"/><line x1="380" y1="195" x2="380" y2="250"/><line x1="290" y1="185" x2="200" y2="245"/><line x1="290" y1="150" x2="200" y2="150"/></g>
+      <g font-size="11" fill="#b42318" font-weight="600">
+        <text x="8" y="50">Stolen or smashed before an intrusion</text>
+        <text x="380" y="42" text-anchor="middle">Power cut / a cloudy monsoon week</text>
+        <text x="564" y="50">Heat above 45 °C in a closed box</text>
+        <text x="564" y="154">No internet for days</text>
+        <text x="564" y="252">Lightning &amp; power surges</text>
+        <text x="380" y="266" text-anchor="middle">Water, dust, rodents, termites</text>
+        <text x="196" y="252" text-anchor="end">Disk removed and read</text>
+        <text x="196" y="154" text-anchor="end">Unauthorised remote access</text>
+      </g>
+      <text x="380" y="292" text-anchor="middle" font-size="11" fill="#0b6e69" font-weight="600">Our baseline: encrypted storage with keys in a security chip · signed updates only · minimal data held · "server silent" alert</text>
+    </svg>
+    <figcaption><b>Figure 7 · A base camp server sits where the risk is.</b> If we place hardware at a site, we design as if it will one day be stolen or switched off on purpose.</figcaption>
+  </figure>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">3.4</span><h4>Do you want local equipment at each site, and who looks after it?</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-supp">Field technician</span><span class="chip p-supp">DS IT</span><span class="chip p-adv">Organised gang</span></div>
+    <div class="lbl">The options</div>
+    <table>
+      <tr><th></th><th>A · Phones only</th><th>B · Base camp server</th><th>C · Base camp + field radio nodes</th></tr>
+      <tr><td>How it works</td><td>Phones store everything and sync at fall-in or when in signal</td><td>Small server at base camp; local dashboard and alerts keep working when the site has no internet</td><td>B plus low-power radio (e.g. LoRa or mesh Wi-Fi) across the beats for near-live position and SOS</td></tr>
+      <tr><td>Live visibility</td><td class="bad">Low in dead zones</td><td class="mid">At base camp</td><td class="good">Near-live across beats</td></tr>
+      <tr><td>Hardware &amp; upkeep</td><td class="good">None</td><td class="mid">Moderate</td><td class="bad">Highest (nodes need power and protection)</td></tr>
+      <tr><td>Fit</td><td>Pilot, small sites</td><td>Most sites</td><td>Large or high-risk sites</td></tr>
+    </table>
+    <div class="reco"><div class="lbl">Our recommendation</div>Start the pilot with <b>A</b>, but build the software ready for B. After the coverage survey, choose B or C site by site. If hardware is placed: an industrial-grade enclosure rated for heat and water, encrypted storage, and an alert if the equipment goes silent.</div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>A for pilot, decide B / C per site after survey <span class="rtag">Recommended</span></li><li>B from day one</li><li>C from day one</li></ul>
+    <div class="lbl">Who supplies, houses, powers and physically guards the equipment?</div><ul class="opts"><li>DS Group</li><li>Appinventiv (procured and maintained, priced separately)</li><li>Shared (please describe)</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">3.5</span><h4>Internet at the base camp</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-supp">DS IT</span></div>
+    <p>Is there broadband or VSAT at any site today? Are you open to a router with two SIMs from different mobile operators, or a satellite messaging service used only for critical alerts?</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Existing internet at site(s): ____________</li><li>Dual-operator router acceptable</li><li>Satellite messaging for critical alerts acceptable (recurring cost)</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">3.6</span><h4>Walkie-talkies and other radios already in use</h4><span class="prio p3">P3</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-field">Supervisor</span></div>
+    <p>If guards already carry radios, they are the most reliable voice channel at night. We would design the app to sit alongside the radio, not replace it, and record radio-reported incidents in the app afterwards.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Yes, radios in use (make / licensed band if known)</li><li>No radios</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">3.7</span><h4>Where the central system is hosted</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-supp">DS IT</span></div>
+    <p>Section 12 of the RFP mentions on-premise hosting on DS servers. Annex 6 describes deployment in your AWS environment (EKS), with Oracle/MySQL and Snowflake. Both are workable. They lead to different designs and different responsibilities for uptime.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>DS AWS account (EKS), operated by DS IT</li><li>DS AWS account, operated by Appinventiv as a managed service</li><li>On-premise DS servers (location: ________)</li><li>Hybrid (please describe)</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ 4. ROSTER ============ -->
+<section class="section pb">
+  <div class="sec-head"><div class="sec-num">4</div><div><h2>Duty allocation &amp; the roster's journey</h2><div class="lead">A duty created at a desk has to reach a guard standing in a field with no signal. Here we agree how it gets there, and what happens when it doesn't.</div></div></div>
+
+  <figure>
+    <svg viewBox="0 0 760 245" role="img" aria-label="The roster's journey from manager to guard, with failure points and three options">
+      <g font-size="11.5" font-weight="700" fill="#14284b" text-anchor="middle">
+        <rect x="14" y="30" width="150" height="56" rx="10" fill="#f4f1fd" stroke="#6a4ce2"/><text x="89" y="54">Site manager</text>
+        <rect x="208" y="30" width="150" height="56" rx="10" fill="#f4f1fd" stroke="#6a4ce2"/><text x="283" y="54">DS cloud</text>
+        <rect x="402" y="30" width="150" height="56" rx="10" fill="#ecf7f6" stroke="#0b6e69"/><text x="477" y="54">Base camp</text>
+        <rect x="596" y="30" width="150" height="56" rx="10" fill="#eef5fd" stroke="#257de0"/><text x="671" y="54">Guard's phone</text>
+      </g>
+      <g font-size="10" fill="#4a5568" text-anchor="middle"><text x="89" y="72">saves roster offline</text><text x="283" y="72">stores &amp; forwards</text><text x="477" y="72">holds for the site</text><text x="671" y="72">needs it by 6 PM</text></g>
+      <g stroke="#14284b" stroke-width="2" marker-end="url(#ar)"><line x1="164" y1="58" x2="204" y2="58"/><line x1="358" y1="58" x2="398" y2="58"/><line x1="552" y1="58" x2="592" y2="58"/></g>
+      <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#14284b"/></marker></defs>
+      <g font-size="10" fill="#b42318" text-anchor="middle">
+        <circle cx="184" cy="104" r="9" fill="#fdf1f0" stroke="#d64545"/><text x="184" y="108" font-weight="700">!</text><text x="184" y="126">Laptop offline</text><text x="184" y="139">all evening</text>
+        <circle cx="378" cy="104" r="9" fill="#fdf1f0" stroke="#d64545"/><text x="378" y="108" font-weight="700">!</text><text x="378" y="126">Site has no</text><text x="378" y="139">internet today</text>
+        <circle cx="572" cy="104" r="9" fill="#fdf1f0" stroke="#d64545"/><text x="572" y="108" font-weight="700">!</text><text x="572" y="126">Guard already</text><text x="572" y="139">in a dead zone</text>
+      </g>
+      <g font-size="10.5">
+        <rect x="14" y="160" width="236" height="74" rx="10" fill="#e7f4f2" stroke="#9fd2cc"/><text x="26" y="180" font-weight="700" fill="#0b6e69">A · Publish 7 days ahead</text><text x="26" y="197" fill="#18212f">Phones always carry the week's duties;</text><text x="26" y="212" fill="#18212f">only last-minute changes are at risk.</text>
+        <rect x="262" y="160" width="236" height="74" rx="10" fill="#e7f4f2" stroke="#9fd2cc"/><text x="274" y="180" font-weight="700" fill="#0b6e69">B · Supervisor hand-over code</text><text x="274" y="197" fill="#18212f">A signed code on the supervisor's phone;</text><text x="274" y="212" fill="#18212f">the guard scans it. Works with no network.</text>
+        <rect x="510" y="160" width="236" height="74" rx="10" fill="#f6f8fb" stroke="#d0d5dd"/><text x="522" y="180" font-weight="700" fill="#14284b">C · Standing default beat</text><text x="522" y="197" fill="#18212f">Guard patrols their usual beat; the</text><text x="522" y="212" fill="#18212f">difference is reconciled after sync.</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 8 · Three places a roster can get stuck, and three ways around them.</b> Whatever the fallback, every check-in records which version of the roster the guard was following, so nobody is judged against a plan they never received.</figcaption>
+  </figure>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">4.1</span><h4>Planning rhythm</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-mgmt">Site Security Manager</span><span class="chip p-supp">Security agency</span></div>
+    <p>How far ahead are duties planned today, and by whom? Is there an Excel format we should support for bulk upload?</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Daily</li><li>Weekly</li><li>Monthly with daily changes</li><li>Sample Excel format can be shared</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">4.2</span><h4>When the roster cannot reach the guard</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-field">Supervisor</span><span class="chip p-mgmt">Site Security Manager</span></div>
+    <div class="reco"><div class="lbl">Our recommendation</div><b>A + B</b> (Figure 8). Duties go out a week ahead. On the night, the supervisor can confirm or change a duty from their own phone with a signed hand-over code, without any network.</div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>A + B <span class="rtag">Recommended</span></li><li>A only</li><li>A + C</li><li>Guards wait at base camp until the duty arrives</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">4.3</span><h4>6 PM: a guard is absent, sick, or swaps with a colleague</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-mgmt">Site Security Manager</span><span class="chip p-field">Supervisor</span><span class="chip p-supp">Security agency</span></div>
+    <p>Who decides the replacement today? Should the system raise an alert if a rostered guard has not started their patrol within, say, 30 minutes? Can two guards swap beats in the field?</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>"Not started" alert after ____ minutes to ____________</li><li>Supervisor may reassign in the field (recorded, no approval needed)</li><li>Reassignment needs Site Manager approval</li><li>Swaps between guards are not allowed</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">4.4</span><h4>Two people change the same duty while both are offline</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-mgmt">DSHQ Security GM</span><span class="chip p-mgmt">Site Security Manager</span></div>
+    <p>The RFP gives exactly this example: Admin A moves Guard 1 to "Sector Alpha", Admin B moves the same guard to "Sector Bravo", both offline. When they reconnect, which one stands?</p>
+    <div class="reco"><div class="lbl">Our recommendation</div>Patrol records are never edited, only added to, so they can't conflict. For duties: <b>the more senior role wins</b>; between equals, the later decision wins. <b>The other person is always told</b>, so nothing is overwritten silently. Any change to a shift already in progress needs a human to confirm it.</div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Senior role wins, then latest, with notification <span class="rtag">Recommended</span></li><li>Latest change always wins, with notification</li><li>Hold both, ask the Master Admin to choose</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">4.5</span><h4>Changes to land, beats and waypoints</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-mgmt">Plantation manager</span><span class="chip p-mgmt">Site Security Manager</span></div>
+    <p>When land is bought or sold, or a waypoint moves, who makes the change, who approves it, and from which date? Phones that are offline will still have the old map until they sync.</p>
+    <div class="reco"><div class="lbl">Our recommendation</div>Master data changes take effect from a set date and time, need approval, and are versioned. Check-ins are judged against the version that applied when they were made.</div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Site Manager proposes, Master Admin approves</li><li>Site Manager changes directly</li><li>Only HQ can change master data</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">4.6</span><h4>A guard joins tonight, or leaves for good</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-supp">Security agency</span><span class="chip p-mgmt">Site Security Manager</span><span class="chip p-adv">Insider</span></div>
+    <p>A new guard has to be ready within hours, and setting up a phone the first time needs a connection. A guard who leaves, or is blacklisted, may have a phone that is offline. Their access must still end.</p>
+    <div class="reco"><div class="lbl">Our recommendation</div>Set phones up at base camp or HQ, where there is connectivity. Offline access is valid only for the shift that was issued, so a departed guard's phone stops working at the end of that shift even if it never reconnects.</div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Agreed</li><li>Guards are hired and replaced by an agency; onboarding happens at: ____________</li><li>"Blacklist" in the RFP means: ____________</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">4.7</span><h4>Rotation between sites</h4><span class="prio p3">P3</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-mgmt">MP Security GM</span></div>
+    <p>How often do guards rotate, and do they keep the same phone? Alert counts that span several sites ("across multiple sites" in the RFP) need all those sites' data to have synced first.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Weekly</li><li>Monthly</li><li>Ad-hoc</li><li>Same phone moves with the guard</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ 5. GUARD NIGHT ============ -->
+<section class="section pb">
+  <div class="sec-head"><div class="sec-num">5</div><div><h2>The guard's night</h2><div class="lead">If the app is unfair, slow, or tiring to use, guards will find ways around it. Here we design for the person carrying the phone.</div></div></div>
+
+  <figure>
+    <svg viewBox="0 0 760 385" role="img" aria-label="Three guard app screen concepts">
+      <!-- phone 1 -->
+      <rect x="40" y="10" width="190" height="350" rx="24" fill="#0e1726"/><rect x="50" y="30" width="170" height="310" rx="12" fill="#152238"/>
+      <text x="135" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Ready for duty</text>
+      <g font-size="11" fill="#dbe4f2">
+        <circle cx="68" cy="88" r="7" fill="#2e9e5b"/><text x="82" y="92">Battery 92%</text>
+        <circle cx="68" cy="116" r="7" fill="#2e9e5b"/><text x="82" y="120">GPS locked (±6 m)</text>
+        <circle cx="68" cy="144" r="7" fill="#2e9e5b"/><text x="82" y="148">Tonight: Beat B-3</text>
+        <circle cx="68" cy="172" r="7" fill="#2e9e5b"/><text x="82" y="176">Clock verified</text>
+        <circle cx="68" cy="200" r="7" fill="#e2a400"/><text x="82" y="204">Offline: will sync later</text>
+      </g>
+      <rect x="66" y="270" width="138" height="44" rx="22" fill="#2e9e5b"/><text x="135" y="297" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Start patrol</text>
+      <!-- phone 2 -->
+      <rect x="285" y="10" width="190" height="350" rx="24" fill="#0e1726"/><rect x="295" y="30" width="170" height="310" rx="12" fill="#152238"/>
+      <text x="380" y="50" text-anchor="middle" font-size="10" fill="#f2c14e">● Offline · saved on phone</text>
+      <text x="380" y="74" text-anchor="middle" font-size="11" fill="#9fb0c8">Trip 2 of 6 · Bicycle</text>
+      <text x="380" y="106" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">Waypoint 7</text>
+      <text x="380" y="128" text-anchor="middle" font-size="13" fill="#cfd8e6">240 m ahead</text>
+      <path d="M380,142 l18,26 h-10 v18 h-16 v-18 h-10 z" fill="#5fa8f0"/>
+      <rect x="315" y="200" width="130" height="60" rx="10" fill="#1d3354" stroke="#5fa8f0"/>
+      <text x="380" y="224" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">Tap phone on tag</text>
+      <text x="380" y="242" text-anchor="middle" font-size="10" fill="#9fb0c8">(shown on arrival)</text>
+      <rect x="312" y="284" width="66" height="34" rx="8" fill="#1e5a3a"/><text x="345" y="305" text-anchor="middle" font-size="11" fill="#fff">Rest (1 left)</text>
+      <rect x="384" y="284" width="66" height="34" rx="8" fill="#5a1e1e"/><text x="417" y="305" text-anchor="middle" font-size="11" fill="#fff">Help</text>
+      <!-- phone 3 -->
+      <rect x="530" y="10" width="190" height="350" rx="24" fill="#0e1726"/><rect x="540" y="30" width="170" height="310" rx="12" fill="#1a0f12"/>
+      <text x="625" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Need help?</text>
+      <circle cx="625" cy="128" r="48" fill="#b42318"/><text x="625" y="124" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">SOS</text><text x="625" y="142" text-anchor="middle" font-size="10" fill="#ffd5d1">hold 3 seconds</text>
+      <g font-size="11" fill="#fff" text-anchor="middle">
+        <rect x="560" y="196" width="130" height="32" rx="8" fill="#3a1d22"/><text x="625" y="216">Intruder seen</text>
+        <rect x="560" y="236" width="130" height="32" rx="8" fill="#3a1d22"/><text x="625" y="256">Tree damage</text>
+        <rect x="560" y="276" width="130" height="32" rx="8" fill="#3a1d22"/><text x="625" y="296">Path blocked</text>
+      </g>
+      <g font-size="10.5" fill="#4a5568" text-anchor="middle"><text x="135" y="378">Shift start: checks before patrol</text><text x="380" y="378">During patrol: next point only</text><text x="625" y="378">Silent alerts &amp; reports</text></g>
+    </svg>
+    <figcaption><b>Figure 9 · Screen concepts for discussion, not final design.</b> A dark interface, one decision per screen, icons and voice prompts, and only the <i>next</i> waypoint ever shown. Every action works offline and is clearly marked as "saved on phone".</figcaption>
+  </figure>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">5.1</span><h4>Company phones or guards' own phones?</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-supp">DS IT</span><span class="chip p-supp">HR &amp; legal</span></div>
+    <div class="lbl">The situation</div><p>The RFP assumes guards use their own phones (BYOD), with app-level protection. It also asks the vendor to manage the field phones (MDM), which usually means company-owned devices. Personal phones vary widely: old batteries, low memory, no NFC, battery-saver settings that silently stop tracking, family use, and guards paying for their own data.</p>
+    <div class="lbl">Why it matters</div><p>The pilot's pass mark ("battery lasts 14 hours with continuous GPS") can only be promised on a known phone. Security features such as root and fake-GPS detection also behave unpredictably on some low-cost models.</p>
+    <div class="reco"><div class="lbl">Our recommendation</div><b>Company-issued Android phones (one chosen rugged model) for the pilot</b>, managed centrally. Personal phones can follow later with a published minimum specification.</div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Company-issued phones <span class="rtag">Recommended</span></li><li>Personal phones (minimum spec to be agreed)</li><li>Mix: company phones for guards, personal for managers</li></ul>
+    <ul class="opts"><li>Any iPhone users among field staff? &nbsp;Yes / No</li><li>Who pays for mobile data on personal phones? &nbsp;DS / Guard / Agency</li><li>Who replaces a phone damaged on duty? ____________</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">5.2</span><h4>Starting the shift: the "ready for duty" check</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-field">Supervisor</span></div>
+    <p>Before the first trip, the app checks the battery, GPS lock, tonight's duty and the clock (Figure 9, left). What happens if the check fails? For example, the battery is at 40% at 6 PM.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Guard starts anyway, supervisor is informed</li><li>Guard collects a power bank / spare phone from base camp <span class="rtag">Recommended</span></li><li>Guard cannot start until fixed</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">5.3</span><h4>Is the phone being carried by the rostered guard?</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-adv">Insider</span><span class="chip p-field">Foot guard</span><span class="chip p-supp">HR &amp; legal</span></div>
+    <p>A phone can be handed to someone else who walks the beat, or one person can carry two guards' phones. Fingerprint login proves who unlocked the phone, not who carries it afterwards.</p>
+    <div class="ask"><div class="lbl">Your input · which checks are acceptable to you and your guards?</div><ul class="opts"><li>Fingerprint at shift start only</li><li>Fingerprint again at 2–3 random waypoints <span class="rtag">Recommended</span></li><li>Photo at shift start, checked later (privacy consent needed)</li><li>Supervisor countersigns at fall-in</li><li>Flag when one phone shows two guards in one night</li></ul></div>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 760 250" role="img" aria-label="GPS accuracy under open sky versus under canopy at night">
+      <text x="190" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14284b">Open sky</text>
+      <text x="570" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14284b">Under canopy, at night, in rain</text>
+      <circle cx="190" cy="120" r="45" fill="#e7f4f2" stroke="#0b6e69" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="570" cy="120" r="45" fill="#e7f4f2" stroke="#0b6e69" stroke-width="2" stroke-dasharray="4 3"/>
+      <g fill="#14284b"><rect x="185" y="115" width="10" height="10"/><rect x="565" y="115" width="10" height="10"/></g>
+      <g fill="#257de0"><circle cx="184" cy="112" r="4"/><circle cx="196" cy="118" r="4"/><circle cx="188" cy="128" r="4"/><circle cx="199" cy="109" r="4"/><circle cx="180" cy="124" r="4"/><circle cx="193" cy="131" r="4"/><circle cx="203" cy="125" r="4"/><circle cx="177" cy="114" r="4"/></g>
+      <g fill="#257de0"><circle cx="510" cy="90" r="4"/><circle cx="610" cy="50" r="4"/><circle cx="655" cy="130" r="4"/><circle cx="550" cy="180" r="4"/><circle cx="580" cy="115" r="4"/><circle cx="490" cy="160" r="4"/><circle cx="625" cy="175" r="4"/><circle cx="535" cy="45" r="4"/><circle cx="640" cy="80" r="4"/><circle cx="595" cy="155" r="4"/></g>
+      <line x1="40" y1="232" x2="70" y2="232" stroke="#14284b" stroke-width="2"/><text x="76" y="236" font-size="10" fill="#4a5568">10 m</text>
+      <g font-size="11" fill="#18212f" text-anchor="middle"><text x="190" y="196">Fixes stay inside the check-in circle</text><text x="570" y="212">Fixes drift 15–50 m: an honest guard can look "absent"</text></g>
+      <g font-size="10.5" fill="#4a5568"><rect x="250" y="226" width="12" height="12" fill="#e7f4f2" stroke="#0b6e69" stroke-dasharray="3 2"/><text x="268" y="236">Check-in circle (geofence)</text><circle cx="436" cy="232" r="4" fill="#257de0"/><text x="446" y="236">GPS readings</text><rect x="540" y="227" width="10" height="10" fill="#14284b"/><text x="556" y="236">Waypoint</text></g>
+    </svg>
+    <figcaption><b>Figure 10 · GPS is honest, but not always precise (illustrative).</b> The RFP mentions "tower-based" location. That needs a network and is accurate only to hundreds of metres. We propose the phone's satellite GPS, which works with no network, with a check-in circle sized for each waypoint from survey data.</figcaption>
+  </figure>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">5.4</span><h4>How a guard proves they were at the waypoint</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-adv">Insider</span><span class="chip p-supp">Field technician</span></div>
+    <table>
+      <tr><th>Method</th><th class="c">Works offline</th><th class="c">Works in the dark</th><th class="c">Hard to fake</th><th class="c">Cost per waypoint</th><th>Watch-outs</th></tr>
+      <tr><td><b>Satellite GPS</b></td><td class="c good">Yes</td><td class="c good">Yes</td><td class="c mid">Medium</td><td class="c good">None</td><td>Drifts under canopy; fake-GPS apps exist</td></tr>
+      <tr><td><b>QR code plate</b></td><td class="c good">Yes</td><td class="c bad">Needs light</td><td class="c bad">Low</td><td class="c good">Very low</td><td>Can be photocopied; mud and rain; the camera flash reveals the guard's position</td></tr>
+      <tr><td><b>NFC tag</b></td><td class="c good">Yes</td><td class="c good">Yes</td><td class="c good">High</td><td class="c good">Low</td><td>Phone must have NFC; tags must be fixed securely</td></tr>
+      <tr><td><b>Bluetooth beacon</b></td><td class="c good">Yes</td><td class="c good">Yes</td><td class="c good">High</td><td class="c mid">Medium</td><td>Battery changes; theft of the beacon</td></tr>
+    </table>
+    <div class="reco"><div class="lbl">Our recommendation</div>Keep the RFP's idea of an unpredictable mix of methods, but use <b>NFC tags in place of (or next to) QR plates</b>. They work in total darkness without a flash and can't be photocopied. GPS is recorded silently at every check-in as a second proof.</div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>GPS + NFC mix <span class="rtag">Recommended</span></li><li>GPS + QR mix, as in the RFP</li><li>GPS + QR + NFC</li><li>Open to beacons at high-risk waypoints</li></ul>
+    <div class="lbl">Who installs and maintains plates or tags, and how often are they audited?</div><div class="notes"></div></div>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 760 255" role="img" aria-label="Decision tree for check-in verification levels">
+      <defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#4a5568"/></marker></defs>
+      <rect x="10" y="106" width="140" height="44" rx="10" fill="#14284b"/><text x="80" y="133" text-anchor="middle" font-size="11.5" fill="#fff" font-weight="700">Guard at waypoint</text>
+      <g font-size="11" text-anchor="middle" fill="#14284b">
+        <rect x="200" y="26" width="200" height="44" rx="10" fill="#f6f8fb" stroke="#9aa4b2"/><text x="300" y="53">Tag (NFC / beacon) read?</text>
+        <rect x="200" y="106" width="200" height="44" rx="10" fill="#f6f8fb" stroke="#9aa4b2"/><text x="300" y="133">GPS fix inside the circle?</text>
+        <rect x="200" y="186" width="200" height="44" rx="10" fill="#f6f8fb" stroke="#9aa4b2"/><text x="300" y="213">QR scanned with weak GPS?</text>
+      </g>
+      <g font-size="11.5" font-weight="700" text-anchor="middle">
+        <rect x="530" y="26" width="210" height="44" rx="10" fill="#e3f3e9" stroke="#2e9e5b"/><text x="635" y="53" fill="#1e6b3c">Verified</text>
+        <rect x="530" y="126" width="210" height="44" rx="10" fill="#fff6dc" stroke="#e2a400"/><text x="635" y="146" fill="#8a6100">Partly verified</text><text x="635" y="162" font-size="10" font-weight="400" fill="#8a6100">counted, shown on reports</text>
+        <rect x="530" y="196" width="210" height="44" rx="10" fill="#fdf1f0" stroke="#d64545"/><text x="635" y="216" fill="#b42318">Unverified</text><text x="635" y="232" font-size="10" font-weight="400" fill="#b42318">supervisor reviews</text>
+      </g>
+      <g stroke="#4a5568" stroke-width="1.6" fill="none" marker-end="url(#ar2)">
+        <path d="M150,128 L175,128 L175,48 L196,48"/>
+        <line x1="400" y1="48" x2="526" y2="48"/>
+        <line x1="300" y1="70" x2="300" y2="102"/>
+        <path d="M400,128 L460,128 L460,60 L526,60"/>
+        <line x1="300" y1="150" x2="300" y2="182"/>
+        <path d="M400,208 L470,208 L470,148 L526,148"/>
+        <path d="M300,230 L300,244 L500,244 L500,222 L526,222"/>
+      </g>
+      <g font-size="10" fill="#4a5568"><text x="460" y="42">yes</text><text x="306" y="90">no</text><text x="410" y="122">yes</text><text x="306" y="170">no</text><text x="410" y="202">yes</text><text x="310" y="252">no: QR only, no location</text></g>
+    </svg>
+    <figcaption><b>Figure 11 · Three levels of confidence instead of yes/no.</b> When the network is down, the RFP switches the app to QR. A guard could learn to switch off data and scan a photocopy. Recording a verification level keeps every honest check-in while exposing that pattern.</figcaption>
+  </figure>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">5.5</span><h4>No network and no GPS fix: what counts?</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-mgmt">DSHQ Security GM</span><span class="chip p-adv">Insider</span></div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Use three verification levels (Figure 11); "unverified" counts as done but is reviewed <span class="rtag">Recommended</span></li><li>"Unverified" counts as missed</li><li>Any scan counts as done</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">5.6</span><h4>Airplane mode or mobile data switched off</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-adv">Insider</span><span class="chip p-supp">HR &amp; legal</span></div>
+    <p>The RFP asks us to red-flag guards who switch on airplane mode or turn off data. In practice, having no data is normal in a dead zone. A guard on a personal phone may also switch data off to save their own data pack. iPhones do not let an app read the airplane-mode setting.</p>
+    <div class="reco"><div class="lbl">Our recommendation</div>Raise a flag only when the phone shows a deliberate switch-off <b>in an area where signal was available</b>, and treat it as "for review", not "tampering". Repeated patterns go to the dashboard, as the RFP asks.</div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Flag for review with context <span class="rtag">Recommended</span></li><li>Red-flag every occurrence, as in the RFP</li><li>Data costs covered by DS, so data must stay on</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">5.7</span><h4>Staying invisible at night</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-adv">Organised gang</span></div>
+    <p>A phone screen or camera flash can be seen from a long way off in a dark plantation, and so can a ringtone. Anyone watching learns exactly where the guard is.</p>
+    <div class="reco"><div class="lbl">Our recommendation</div>A dim, red-tinted night mode, vibration instead of sound, tag-based check-ins that need no light, and no sounds from the app at all during patrol.</div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Agreed</li><li>Guards use torches anyway; light is not a concern</li><li>Current rules on lights / sounds: ____________</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">5.8</span><h4>Language, reading and numbers</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-supp">Security agency</span></div>
+    <p>The RFP asks for English, Hindi and three regional languages chosen by location. Guards are often from elsewhere, so we suggest choosing the language <b>per person</b>. Which languages and dialects do your guards speak? Can most of them read numbers and clock times?</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Additional languages: 1 ________ 2 ________ 3 ________</li><li>Voice prompts wanted (spoken instructions in the guard's language) <span class="rtag">Recommended</span></li><li>Many guards have limited literacy; icons first</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">5.9</span><h4>Breaks: meal, rest, and everything else</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-field">Dog handler</span><span class="chip p-supp">HR &amp; legal</span></div>
+    <p>The RFP allows two long breaks a night, after which the button disappears. Real nights also include toilet stops, drinking water, a dog that needs rest, illness, and sheltering from a storm.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Maximum length of each break: ____ min</li><li>Breaks only at a waypoint / anywhere</li><li>Dog handlers get ____ extra short rests</li><li>Short "comfort stop" (under ___ min) that doesn't count as a break <span class="rtag">Recommended</span></li><li>A third break needs supervisor approval (recorded)</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">5.10</span><h4>The phone dies, gets wet, breaks or is lost mid-shift</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-field">Supervisor</span></div>
+    <p>Everything recorded up to that moment is safe on the phone. But the rest of the night, and any data on a lost phone, needs a plan.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Guards carry a power bank (supplied by ________)</li><li>Spare phones held at base camp</li><li>Paper log as a fallback, entered later by the supervisor</li><li>Guard continues on the supervisor's phone with their own login</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">5.11</span><h4>The guard sees or hears an intruder</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-field">QRT lead</span><span class="chip p-adv">Organised gang</span></div>
+    <p>The pilot criteria mention incident logging, but the RFP does not describe it. At this moment the guard needs to raise the alarm without being seen or heard, and without stopping to type.</p>
+    <div class="reco"><div class="lbl">Our recommendation</div>A one-tap silent "intruder" alert (Figure 9, right). It records location and time, sends immediately if there is signal, by SMS if there is only basic signal, and otherwise as soon as possible. Photo or voice note is optional, afterwards.</div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Agreed; alert goes to: ☐ Supervisor ☐ QRT ☐ JCO ☐ Site Manager</li><li>Radio is the primary channel; the app logs afterwards</li><li>Expected QRT response time: ____ min</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">5.12</span><h4>Guard safety: SOS and "man down"</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-field">Gunman</span><span class="chip p-supp">HR &amp; legal</span></div>
+    <p>The RFP has no panic button. Guards may face armed gangs, snakes and wild animals, falls from motorcycles, or heat stroke. If a guard can't press anything, the phone can notice that there has been no movement for a long time.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>SOS button (hold 3 s) <span class="rtag">Recommended</span></li><li>"No movement for ___ min" check (outside declared breaks)</li><li>Who responds, and is there a medical tie-up near each site? ____________</li><li>Not required</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">5.13</span><h4>Ending the shift: the moment to sync</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-field">Supervisor</span></div>
+    <p>If guards return to base camp at 6 AM, that is the most reliable moment to upload the whole night. Local Wi-Fi at base camp makes this take seconds, even with no internet at the site.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Yes, guards report back at shift end; make sync part of handover <span class="rtag">Recommended</span></li><li>Guards go straight home from their beat</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ 6. PACE ============ -->
+<section class="section pb">
+  <div class="sec-head"><div class="sec-num">6</div><div><h2>Pace, modes of travel &amp; routes</h2><div class="lead">Every "late" alert depends on one number: how long a trip between two waypoints should take. If that number is wrong, every alert built on it is wrong too.</div></div></div>
+
+  <figure>
+    <svg viewBox="0 0 760 260" role="img" aria-label="Illustrative speed ranges by mode of travel">
+      <defs><pattern id="hred" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#d64545" stroke-width="2"/></pattern></defs>
+      <rect x="369" y="30" width="65" height="178" fill="#f1f3f6"/>
+      <text x="401" y="24" font-size="10" text-anchor="middle" fill="#4a5568">fast bicycle or slow motorbike?</text>
+      <g stroke="#e2e7ef"><line x1="200" y1="30" x2="200" y2="208"/><line x1="265" y1="30" x2="265" y2="208"/><line x1="330" y1="30" x2="330" y2="208"/><line x1="395" y1="30" x2="395" y2="208"/><line x1="460" y1="30" x2="460" y2="208"/><line x1="525" y1="30" x2="525" y2="208"/><line x1="590" y1="30" x2="590" y2="208"/><line x1="655" y1="30" x2="655" y2="208"/><line x1="720" y1="30" x2="720" y2="208"/></g>
+      <g font-size="11" fill="#14284b" text-anchor="end"><text x="190" y="52">Dog handler</text><text x="190" y="88">Walking guard</text><text x="190" y="124">Bicycle</text><text x="190" y="160">Motorcycle</text><text x="190" y="196">Not plausible</text></g>
+      <g fill="#257de0">
+        <rect x="226" y="40" width="26" height="16" rx="4"><title>Dog handler: about 2–4 km/h</title></rect>
+        <rect x="239" y="76" width="39" height="16" rx="4"><title>Walking guard: about 3–6 km/h</title></rect>
+        <rect x="304" y="112" width="104" height="16" rx="4"><title>Bicycle on farm tracks: about 8–16 km/h</title></rect>
+        <rect x="395" y="148" width="260" height="16" rx="4"><title>Motorcycle on farm tracks: about 15–35 km/h</title></rect>
+      </g>
+      <rect x="655" y="184" width="65" height="16" fill="url(#hred)" stroke="#d64545"><title>Above about 35 km/h on a beat: vehicle or fake GPS</title></rect>
+      <g font-size="10" fill="#4a5568"><text x="258" y="52">2–4</text><text x="284" y="88">3–6</text><text x="414" y="124">8–16</text><text x="560" y="144" text-anchor="middle">15–35</text><text x="650" y="196" text-anchor="end">vehicle or fake GPS</text></g>
+      <g font-size="10.5" fill="#4a5568" text-anchor="middle"><text x="200" y="224">0</text><text x="265" y="224">5</text><text x="330" y="224">10</text><text x="395" y="224">15</text><text x="460" y="224">20</text><text x="525" y="224">25</text><text x="590" y="224">30</text><text x="655" y="224">35</text><text x="720" y="224">40</text></g>
+      <text x="460" y="246" font-size="11" text-anchor="middle" fill="#14284b">Speed on farm tracks at night (km/h): illustrative ranges, to be measured per beat in the pilot</text>
+    </svg>
+    <figcaption><b>Figure 12 · Modes overlap, and the edges carry information.</b> The phone can detect the actual way of moving without any network, using GPS speed and its motion sensors. A guard declared as walking who moves at bicycle speed, or anyone at car speed, is worth a look. The overlap zone needs human judgement.</figcaption>
+  </figure>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">6.1</span><h4>Where do the expected travel times come from?</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-mgmt">Site Security Manager</span><span class="chip p-field">Foot guard</span></div>
+    <p>The RFP fixes one inter-waypoint time per mode of travel in the master data. Have these been measured, and how?</p>
+    <div class="reco"><div class="lbl">Our recommendation</div>Use the first three weeks of the pilot as <b>calibration</b>: record real times per beat, mode and weather, propose thresholds, and only switch on escalations once you have signed them off. Nobody is penalised during calibration.</div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Calibration period, then sign-off <span class="rtag">Recommended</span></li><li>Times are already measured; use ours (please share)</li><li>Use estimates and adjust as we go</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">6.2</span><h4>Same mode, different people, different nights</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-field">Dog handler</span><span class="chip p-field">Gunman</span><span class="chip p-field">Foot guard</span></div>
+    <p>A dog handler, an armed guard and a guard walking through monsoon mud will not move at the same speed on the same beat.</p>
+    <div class="ask"><div class="lbl">Your input · should times differ by:</div><ul class="opts"><li>Role (dog handler, gunman)</li><li>Season / weather profile</li><li>Early night vs late night (fatigue)</li><li>One time per beat and mode only</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">6.3</span><h4>Declared "walking", actually on a bicycle</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-adv">Insider</span><span class="chip p-field">Supervisor</span></div>
+    <p>A guard who declares "walking" gets the most generous time. If they ride instead, they can finish early and rest, and still look perfect.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Detect and flag mismatches for review <span class="rtag">Recommended</span></li><li>Treat a mismatch as a violation</li><li>Mode is informational only</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">6.4</span><h4>Changing mode in the middle of a trip</h4><span class="prio p3">P3</span></div>
+    <div class="chips"><span class="chip p-field">Mobile patrol</span></div>
+    <p>The RFP allows a mode change only between trips. Punctures, empty fuel tanks and blocked tracks happen mid-trip.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Allow mid-trip change with a reason; times adjust automatically <span class="rtag">Recommended</span></li><li>Between trips only</li></ul>
+    <p style="margin-top:6px">Are vehicles DS-owned? Is a two-guard (pillion) motorcycle patrol used? ____________</p></div>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 760 270" role="img" aria-label="Randomised route that stays on the boundary versus purely random order">
+      <defs><marker id="ar3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#257de0"/></marker></defs>
+      <text x="190" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e6b3c">Varied, but stays on the boundary</text>
+      <text x="570" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b42318">Purely random order</text>
+      <rect x="40" y="40" width="300" height="180" fill="#eef5ec" stroke="#8fb08d"/>
+      <rect x="420" y="40" width="300" height="180" fill="#eef5ec" stroke="#8fb08d"/>
+      <path d="M40,220 L40,130 L40,40 L190,40 L340,40 L340,130 L340,220 L190,220" fill="none" stroke="#257de0" stroke-width="3" marker-end="url(#ar3)"/>
+      <path d="M420,40 L720,220 L570,40 L420,220 L720,40 L420,130 L720,130 L570,220" fill="none" stroke="#d64545" stroke-width="2.5"/>
+      <g fill="#fff" stroke="#14284b" stroke-width="2"><circle cx="40" cy="40" r="6"/><circle cx="190" cy="40" r="6"/><circle cx="340" cy="40" r="6"/><circle cx="340" cy="130" r="6"/><circle cx="340" cy="220" r="6"/><circle cx="190" cy="220" r="6"/><circle cx="40" cy="220" r="6"/><circle cx="40" cy="130" r="6"/>
+        <circle cx="420" cy="40" r="6"/><circle cx="570" cy="40" r="6"/><circle cx="720" cy="40" r="6"/><circle cx="720" cy="130" r="6"/><circle cx="720" cy="220" r="6"/><circle cx="570" cy="220" r="6"/><circle cx="420" cy="220" r="6"/><circle cx="420" cy="130" r="6"/></g>
+      <circle cx="40" cy="220" r="10" fill="none" stroke="#2e9e5b" stroke-width="2.5"/><text x="54" y="210" font-size="10" fill="#1e6b3c">start (varies)</text>
+      <circle cx="420" cy="40" r="10" fill="none" stroke="#2e9e5b" stroke-width="2.5"/>
+      <g font-size="10.5" fill="#18212f" text-anchor="middle"><text x="190" y="242">Start point and direction change every trip;</text><text x="190" y="257">most time is spent on the boundary</text><text x="570" y="242">Most of the trip is spent crossing the interior:</text><text x="570" y="257">fails the 85% boundary-time rule and leaves gaps</text></g>
+    </svg>
+    <figcaption><b>Figure 13 · Randomness has to respect the ground.</b> The RFP asks for routes that are random, complete every waypoint, and keep the guard on the boundary at least 85% of the time. These pull against each other unless the randomiser knows the paths between waypoints.</figcaption>
+  </figure>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">6.5</span><h4>The paths between waypoints</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-mgmt">Site Security Manager</span><span class="chip p-mgmt">Plantation manager</span></div>
+    <p>Are all waypoints on the boundary, or are some inside the block? Are there tracks that are impassable in the monsoon, gates that stay locked, or stretches with only one way through? We need the <b>paths</b> between waypoints, not only the waypoints.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>All waypoints on the boundary</li><li>Some interior waypoints (please mark)</li><li>Path / track map can be shared</li><li>Please capture paths during the survey walk <span class="rtag">Recommended</span></li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">6.6</span><h4>Several guards on neighbouring beats</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-mgmt">Site Security Manager</span><span class="chip p-adv">Organised gang</span></div>
+    <p>If each guard's route is randomised on its own, two guards can end up at the shared boundary at the same moment, leaving the far ends of both beats unwatched.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Coordinate randomisation across the site to avoid bunching <span class="rtag">Recommended</span></li><li>Each beat on its own</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">6.7</span><h4>The path ahead is blocked</h4><span class="prio p3">P3</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span></div>
+    <p>A fallen tree, waterlogging, or an animal on the track. The guard taps "path blocked" (Figure 9), the route is re-ordered on the phone, nobody is penalised, and the supervisor is informed.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Agreed</li><li>Guard must call the supervisor first</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">6.8</span><h4>How much of the route does the guard see?</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-adv">Insider</span><span class="chip p-adv">Organised gang</span></div>
+    <p>If a guard can see the whole night's sequence at 6 PM, that sequence can be shared with someone outside.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Next waypoint only <span class="rtag">Recommended</span></li><li>The whole current trip</li><li>The whole night</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ 7. ALERTS ============ -->
+<section class="section pb">
+  <div class="sec-head"><div class="sec-num">7</div><div><h2>Alerts &amp; escalation</h2><div class="lead">The RFP's escalation design is thoughtful: one summary per hour per person, so no one is flooded. Here we agree what happens when the network, the recipients or the data don't behave.</div></div></div>
+
+  <figure>
+    <svg viewBox="0 0 760 285" role="img" aria-label="Escalation ladder and alert channels with fallbacks">
+      <defs><marker id="ar4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#4a5568"/></marker></defs>
+      <g font-size="11" font-weight="700" fill="#fff">
+        <rect x="20" y="220" width="220" height="40" rx="6" fill="#4f7fc0"/><text x="34" y="245">1 · Security Supervisor</text>
+        <rect x="55" y="175" width="220" height="40" rx="6" fill="#3f6aa8"/><text x="69" y="200">2 · Site JCO</text>
+        <rect x="90" y="130" width="220" height="40" rx="6" fill="#30558f"/><text x="104" y="155">3 · Site Security Manager</text>
+        <rect x="125" y="85" width="220" height="40" rx="6" fill="#224176"/><text x="139" y="110">4 · MP Security GM / AGM</text>
+        <rect x="160" y="40" width="220" height="40" rx="6" fill="#14284b"/><text x="174" y="65">5 · DSHQ Security GM</text>
+      </g>
+      <path d="M255,238 C300,238 300,150 345,140" fill="none" stroke="#e2a400" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar4)"/>
+      <text x="300" y="262" font-size="10.5" fill="#8a6100">Not acknowledged in ___ min:</text><text x="300" y="276" font-size="10.5" fill="#8a6100">move up one level?</text>
+      <g font-size="11">
+        <rect x="470" y="30" width="270" height="56" rx="10" fill="#e3f3e9" stroke="#2e9e5b"/><text x="484" y="52" font-weight="700" fill="#1e6b3c">WhatsApp hourly summary</text><text x="484" y="70" fill="#4a5568">Needs internet at the server</text>
+        <rect x="470" y="116" width="270" height="56" rx="10" fill="#fff6dc" stroke="#e2a400"/><text x="484" y="138" font-weight="700" fill="#8a6100">SMS fallback</text><text x="484" y="156" fill="#4a5568">Needs only basic mobile signal</text>
+        <rect x="470" y="202" width="270" height="56" rx="10" fill="#fdf1f0" stroke="#d64545"/><text x="484" y="224" font-weight="700" fill="#b42318">Siren / light at base camp</text><text x="484" y="242" fill="#4a5568">Needs no network at all (critical only)</text>
+      </g>
+      <g stroke="#4a5568" stroke-width="1.6" marker-end="url(#ar4)"><line x1="605" y1="86" x2="605" y2="112"/><line x1="605" y1="172" x2="605" y2="198"/></g>
+      <g font-size="10" fill="#4a5568"><text x="612" y="103">if not delivered</text><text x="612" y="189">if site is cut off</text></g>
+    </svg>
+    <figcaption><b>Figure 14 · Who is told, and how the message gets there.</b> WhatsApp works well when the server has internet. When a site is cut off, critical alerts need a channel that doesn't depend on it.</figcaption>
+  </figure>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">7.1</span><h4>Alerts when the site has no internet</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-field">Supervisor</span><span class="chip p-mgmt">Site JCO</span><span class="chip p-supp">DS IT</span></div>
+    <div class="ask"><div class="lbl">Your input · acceptable channels</div><ul class="opts"><li>WhatsApp only; alerts wait for connectivity</li><li>WhatsApp + SMS fallback <span class="rtag">Recommended</span></li><li>+ siren / strobe at base camp for critical alerts (SOS, intruder)</li><li>+ satellite messaging for critical alerts (recurring cost)</li></ul></div>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 760 210" role="img" aria-label="Events that happened during the night reach the server only at 5:40 AM">
+      <g font-size="10.5" fill="#4a5568" text-anchor="middle"><text x="80" y="24">10 PM</text><text x="160" y="24">11</text><text x="240" y="24">12 AM</text><text x="320" y="24">1</text><text x="400" y="24">2</text><text x="480" y="24">3</text><text x="560" y="24">4</text><text x="640" y="24">5</text><text x="720" y="24">6 AM</text></g>
+      <g stroke="#e2e7ef"><line x1="80" y1="32" x2="80" y2="170"/><line x1="160" y1="32" x2="160" y2="170"/><line x1="240" y1="32" x2="240" y2="170"/><line x1="320" y1="32" x2="320" y2="170"/><line x1="400" y1="32" x2="400" y2="170"/><line x1="480" y1="32" x2="480" y2="170"/><line x1="560" y1="32" x2="560" y2="170"/><line x1="640" y1="32" x2="640" y2="170"/><line x1="720" y1="32" x2="720" y2="170"/></g>
+      <text x="8" y="64" font-size="11" font-weight="700" fill="#14284b">Happened</text>
+      <text x="8" y="154" font-size="11" font-weight="700" fill="#14284b">Reached</text><text x="8" y="167" font-size="11" font-weight="700" fill="#14284b">server</text>
+      <g stroke="#9aa4b2" stroke-width="1.5" fill="none"><line x1="173" y1="60" x2="693" y2="150"/><line x1="293" y1="60" x2="693" y2="150"/><line x1="387" y1="60" x2="693" y2="150"/><line x1="440" y1="60" x2="693" y2="150"/></g>
+      <circle cx="173" cy="60" r="7" fill="#d64545"/><circle cx="293" cy="60" r="7" fill="#e2a400"/><circle cx="387" cy="60" r="7" fill="#d64545"/><circle cx="440" cy="60" r="7" fill="#e2a400"/>
+      <g font-size="10" fill="#18212f" text-anchor="middle"><text x="173" y="46">11:10 late</text><text x="293" y="46">12:40 missed</text><text x="387" y="46">1:50 late</text><text x="452" y="46">2:30 missed</text></g>
+      <circle cx="693" cy="150" r="8" fill="#14284b"/><text x="693" y="182" font-size="10.5" text-anchor="middle" fill="#14284b">5:40 AM: all four arrive together</text>
+      <text x="380" y="202" font-size="11" text-anchor="middle" fill="#b42318" font-weight="600">Should a lateness at 11:10 PM still escalate at 5:40 AM, and count toward tonight's thresholds?</text>
+    </svg>
+    <figcaption><b>Figure 15 · When something happened vs when we learned about it.</b> The system records both times for every event. The open question is what to do with news that is already hours old.</figcaption>
+  </figure>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">7.2</span><h4>Late-arriving data</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-mgmt">Site JCO</span><span class="chip p-mgmt">Site Security Manager</span></div>
+    <div class="reco"><div class="lbl">Our recommendation</div>Label every alert <b>"Live"</b> or <b>"Recovered from offline"</b>. Recovered events appear in the morning report and the weekly patterns, but don't fire live escalations hours later. Each night's counts are final at a set time (e.g. 9 AM), once data has had time to arrive.</div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>As recommended <span class="rtag">Recommended</span></li><li>Escalate everything when it arrives</li><li>Count recovered events toward thresholds but don't message</li></ul>
+    <p style="margin-top:6px">Night closes for counting at: ____ AM</p></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">7.3</span><h4>Confirming the escalation rules exactly</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-mgmt">DSHQ Security GM</span></div>
+    <p>We have turned the RFP's rules into a table. A few boundaries need your confirmation, because a computer must apply them literally. An example from "Late at waypoints":</p>
+    <table>
+      <tr><th>RFP wording</th><th>Goes to</th><th>Our question</th></tr>
+      <tr class="hl"><td>Up to 2–3 times in one beat in one night</td><td>Supervisor</td><td>Does the 1st late arrival trigger an alert? Is "3" Supervisor or JCO?</td></tr>
+      <tr><td>Up to 4–8 times in one beat</td><td>Site JCO</td><td>Per guard, or all guards on that beat?</td></tr>
+      <tr class="hl"><td>9–11 times, <i>and</i> up to 40% of check-ins</td><td>Site Security Manager</td><td>Both conditions, or either one?</td></tr>
+      <tr><td>Above 50% of check-ins</td><td>MP Security GM / AGM</td><td>Across all sites the guard worked this week, or tonight only?</td></tr>
+      <tr class="hl"><td>Late + skipped at the same waypoint</td><td>–</td><td>Counted once (as skipped) or in both categories?</td></tr>
+    </table>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>We will review your full rule table in a working session <span class="rtag">Recommended</span></li><li>Please send it; we will mark it up</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">7.4</span><h4>Acknowledgement, and recipients who are offline</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-field">Supervisor</span><span class="chip p-mgmt">Site JCO</span></div>
+    <p>Supervisors are often in dead zones themselves. A message that is delivered but unread at 3 AM is effectively no alert.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Critical alerts need acknowledgement; if none in ___ min, the next level is informed <span class="rtag">Recommended</span></li><li>No acknowledgement needed</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">7.5</span><h4>Leave, transfers and changed numbers</h4><span class="prio p3">P3</span></div>
+    <div class="chips"><span class="chip p-mgmt">Site JCO</span><span class="chip p-supp">HR &amp; legal</span></div>
+    <p>When a JCO is on leave, who receives their alerts? Who keeps phone numbers and the escalation matrix up to date?</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Each role nominates a deputy in the system</li><li>Alerts go one level up automatically during leave</li><li>Matrix owner: ____________</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">7.6</span><h4>Silence is also a signal</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-mgmt">Site Security Manager</span><span class="chip p-adv">Organised gang</span></div>
+    <p>A guard whose phone hasn't been heard from for two hours, or a whole site that goes quiet, may be a dead zone, a dead battery, or something deliberate. Each screen will show "last heard" times. Who should be told, and when?</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Guard silent beyond ___ min (in an area that normally has signal) → Supervisor</li><li>Site or base camp silent beyond ___ min → Site Manager + MP GM</li><li>Dashboard indicator only</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">7.7</span><h4>The WhatsApp account and message format</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-supp">DS IT</span><span class="chip p-mgmt">Site JCO</span></div>
+    <p>Messages that a business sends first must use templates pre-approved by Meta, are charged per message, and need the recipient's opt-in. The account is normally owned by DS so that it stays yours.</p>
+    <figure style="background:#faf8f4">
+      <div class="wa"><div class="bub">
+        <div class="t">Site 2 · Patrol summary · 01:00–02:00</div>
+        <div class="row"><b>Needs attention (3)</b></div>
+        <div class="row">• Late: Guard G-114 · Beat B-3 · W4→W5 · +18 min</div>
+        <div class="row">• Missed: Guard G-122 · Beat B-5 · W7</div>
+        <div class="row">• No signal: Guard G-131 · last heard 00:41 near W2</div>
+        <div class="row">Rest breaks taken (no action): 2</div>
+        <div class="row" style="margin-top:6px">Reply <b>1</b> to acknowledge</div>
+        <div class="time">02:00</div>
+      </div></div>
+      <figcaption><b>Figure 16 · A sample hourly summary (illustrative).</b> It is short and the same every hour, and it can be read in ten seconds by someone who has just woken up.</figcaption>
+    </figure>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>DS owns the WhatsApp Business account; Appinventiv sets it up <span class="rtag">Recommended</span></li><li>Appinventiv provides the account (messaging billed at actual cost)</li><li>Message language(s): ____________</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">7.8</span><h4>Disputes, discipline and fairness</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-supp">HR &amp; legal</span><span class="chip p-supp">Security agency</span></div>
+    <p>A GPS drift, a sick guard or a flooded track will sometimes produce an unfair alert. India's forest-patrol programmes found that guards accepted tracking once it was presented as recognising good work rather than only catching bad work.</p>
+    <div class="reco"><div class="lbl">Our recommendation</div>Supervisors can annotate any alert ("excused: illness"). Pilot data is <b>not used for penalties</b> until thresholds are validated. Add positive recognition, for example a weekly "most consistent patrol" per site.</div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Agreed</li><li>Alert data will feed attendance / payroll / penalties (please describe)</li><li>Positive recognition is welcome</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">7.9</span><h4>Tampering with the rules themselves</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-adv">Colluding supervisor</span><span class="chip p-mgmt">DSHQ Security GM</span></div>
+    <p>The RFP lets the Master Dashboard change alert thresholds. A quiet change to a threshold could hide a pattern just as well as a switched-off phone could.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Threshold changes need a second approver and are logged <span class="rtag">Recommended</span></li><li>Master Admin changes alone, logged</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">7.10</span><h4>Weather and disruption mode</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-mgmt">Site Security Manager</span><span class="chip p-field">Foot guard</span></div>
+    <p>In a downpour, sheltering is sensible, but every rule will call it "hiding". The Site Manager could declare a disruption window: data keeps recording, escalations pause, and the window shows in reports.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Agreed; Site Manager may declare, max ___ hours, HQ informed <span class="rtag">Recommended</span></li><li>Only HQ may declare</li><li>No exceptions</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ 8. AI ============ -->
+<section class="section pb">
+  <div class="sec-head"><div class="sec-num">8</div><div><h2>Prediction engine &amp; the PSTPO</h2><div class="lead">The RFP's insistence on explainable, grounded AI with a human in the loop is exactly right. Here we agree what the engine can honestly do, and when.</div></div></div>
+
+  <figure>
+    <svg viewBox="0 0 760 300" role="img" aria-label="Patrol space-time overlay showing data freshness and confidence">
+      <g fill="none">
+        <rect x="240" y="117" width="120" height="66" rx="12" stroke="#c4cbd6" stroke-width="1.2"/>
+        <rect x="220" y="106" width="160" height="88" rx="14" stroke="#b5bdca" stroke-width="1.2"/>
+        <rect x="200" y="95" width="200" height="110" rx="14" stroke="#a6afbe" stroke-width="1.4"/>
+        <rect x="180" y="84" width="240" height="132" rx="16" stroke="#97a1b2" stroke-width="1.4"/>
+        <rect x="160" y="73" width="280" height="154" rx="16" stroke="#257de0" stroke-width="6"/>
+        <rect x="140" y="62" width="320" height="176" rx="18" stroke="#6a4ce2" stroke-width="1.6" stroke-dasharray="6 4"/>
+        <rect x="120" y="51" width="360" height="198" rx="18" stroke="#8f7be8" stroke-width="1.4" stroke-dasharray="6 4"/>
+        <rect x="100" y="40" width="400" height="220" rx="20" stroke="#b3a6f0" stroke-width="1.2" stroke-dasharray="6 4"/>
+      </g>
+      <line x1="220" y1="73" x2="290" y2="73" stroke="#d64545" stroke-width="6"/>
+      <line x1="440" y1="105" x2="440" y2="200" stroke="#c9ced6" stroke-width="7"/>
+      <line x1="440" y1="105" x2="440" y2="200" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>
+      <line x1="290" y1="51" x2="370" y2="51" stroke="#e2a400" stroke-width="3.5" stroke-dasharray="6 4"/>
+      <line x1="160" y1="140" x2="160" y2="180" stroke="#2e9e5b" stroke-width="6"/>
+      <g font-size="10.5" fill="#18212f">
+        <text x="330" y="34" text-anchor="middle" fill="#8a6100">Predicted missed · 72% confidence · 3 AM</text>
+        <text x="300" y="150" text-anchor="middle" fill="#4a5568">6 PM (inner) → 12 AM</text>
+        <text x="236" y="90" fill="#b42318">late</text>
+        <text x="170" y="165" fill="#1e6b3c">rest</text>
+      </g>
+      <g font-size="11" fill="#18212f">
+        <line x1="530" y1="50" x2="560" y2="50" stroke="#257de0" stroke-width="6"/><text x="570" y="54">Current hour (1 AM)</text>
+        <line x1="530" y1="74" x2="560" y2="74" stroke="#97a1b2" stroke-width="1.4"/><text x="570" y="78">Earlier hours, inside</text>
+        <line x1="530" y1="98" x2="560" y2="98" stroke="#6a4ce2" stroke-width="1.6" stroke-dasharray="6 4"/><text x="570" y="102">Predicted hours, outside</text>
+        <line x1="530" y1="122" x2="560" y2="122" stroke="#d64545" stroke-width="5"/><text x="570" y="126">Late</text>
+        <line x1="530" y1="146" x2="560" y2="146" stroke="#e2a400" stroke-width="5"/><text x="570" y="150">Missed</text>
+        <line x1="530" y1="170" x2="560" y2="170" stroke="#2e9e5b" stroke-width="5"/><text x="570" y="174">Rest</text>
+        <line x1="530" y1="194" x2="560" y2="194" stroke="#c9ced6" stroke-width="6"/><text x="570" y="198">No data yet</text>
+        <text x="530" y="232" font-weight="700" fill="#14284b">Beat B-3 · last heard 47 min ago</text>
+        <text x="530" y="250" fill="#4a5568">Prediction based on 41 nights</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 17 · The PSTPO as specified in Annex 2, with two additions we recommend.</b> First, a grey "no data yet" state, so an offline beat never looks safe by mistake. Second, a confidence figure and data basis on every prediction, as Annex 1 requires.</figcaption>
+  </figure>
+
+  <figure>
+    <svg viewBox="0 0 760 205" role="img" aria-label="Pilot timeline with phases and the amount of data available">
+      <g font-size="10.5" fill="#4a5568" text-anchor="middle"><text x="145" y="18">W1</text><text x="195" y="18">W2</text><text x="245" y="18">W3</text><text x="295" y="18">W4</text><text x="345" y="18">W5</text><text x="395" y="18">W6</text><text x="445" y="18">W7</text><text x="495" y="18">W8</text><text x="545" y="18">W9</text><text x="595" y="18">W10</text><text x="645" y="18">W11</text><text x="695" y="18">W12</text></g>
+      <text x="8" y="46" font-size="11" font-weight="700" fill="#14284b">RFP pilot plan</text>
+      <g font-size="10.5" fill="#fff" font-weight="600">
+        <rect x="120" y="30" width="98" height="26" rx="5" fill="#667085"/><text x="169" y="47" text-anchor="middle">Set-up &amp; training</text>
+        <rect x="220" y="30" width="198" height="26" rx="5" fill="#257de0"/><text x="319" y="47" text-anchor="middle">Live field use</text>
+        <rect x="420" y="30" width="98" height="26" rx="5" fill="#6a4ce2"/><text x="469" y="47" text-anchor="middle">Prediction test</text>
+        <rect x="520" y="30" width="200" height="26" rx="5" fill="#14284b"/><text x="620" y="47" text-anchor="middle">Evaluation &amp; go / no-go</text>
+      </g>
+      <text x="8" y="92" font-size="11" font-weight="700" fill="#14284b">What the AI</text><text x="8" y="106" font-size="11" font-weight="700" fill="#14284b">can honestly do</text>
+      <g font-size="10.5" fill="#14284b">
+        <rect x="120" y="80" width="148" height="30" rx="5" fill="#e7f4f2" stroke="#9fd2cc"/><text x="194" y="99" text-anchor="middle">Calibrate times, no penalties</text>
+        <rect x="270" y="80" width="248" height="30" rx="5" fill="#eef5fd" stroke="#b8d2f3"/><text x="394" y="99" text-anchor="middle">Baselines, rules &amp; simple statistics</text>
+        <rect x="520" y="80" width="200" height="30" rx="5" fill="#f4f1fd" stroke="#d4cbf5"/><text x="620" y="99" text-anchor="middle">First predictions with confidence</text>
+      </g>
+      <text x="8" y="150" font-size="11" font-weight="700" fill="#14284b">Nights of data</text><text x="8" y="164" font-size="11" font-weight="700" fill="#14284b">(one block)</text>
+      <line x1="120" y1="155" x2="720" y2="155" stroke="#c9d1dc" stroke-width="2"/>
+      <g fill="#257de0"><circle cx="220" cy="155" r="5"/><circle cx="420" cy="155" r="5"/><circle cx="520" cy="155" r="5"/><circle cx="720" cy="155" r="5"/></g>
+      <g font-size="10.5" fill="#18212f" text-anchor="middle"><text x="220" y="178">14</text><text x="420" y="178">42</text><text x="520" y="178">56</text><text x="712" y="178">84</text></g>
+      <text x="420" y="198" font-size="10.5" text-anchor="middle" fill="#4a5568">Reliable seasonal patterns need months of data across sites. The pilot proves the method; accuracy grows after rollout.</text>
+    </svg>
+    <figcaption><b>Figure 18 · How much the engine can learn in 90 days.</b> By prediction testing (weeks 7–8), one block has six to eight weeks of nights. That supports honest, explainable estimates with clear confidence. It is not enough for seasonal insight.</figcaption>
+  </figure>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">8.1</span><h4>Historical data to give the engine a head start</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-mgmt">DSHQ Security GM</span><span class="chip p-supp">DS IT</span></div>
+    <p>Past patrol registers, incident logs or guard-tour records, even on paper, can give the engine a baseline before the pilot starts.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Digital records exist (format: ________, period: ________)</li><li>Paper records only (digitising can be scoped)</li><li>Nothing usable</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">8.2</span><h4>What "the prediction engine works" means for go / no-go</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-mgmt">DSHQ Security GM</span><span class="chip p-mgmt">DS Management</span></div>
+    <p>The RFP's pass criteria cover sync, battery and ease of use, but not prediction quality. We suggest agreeing a measurable test, for example: "Of the waypoints the engine flagged as high-risk for late or missed check-ins, at least X% were actually late or missed." Every prediction shows its reasoning in plain words.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Agree a measurable test in a working session <span class="rtag">Recommended</span></li><li>Judged qualitatively by DSHQ</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">8.3</span><h4>Showing how fresh the data is</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-mgmt">DSHQ Security GM</span><span class="chip p-mgmt">MP Security GM</span></div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Show "last heard" and grey out unsynced periods (Figure 17) <span class="rtag">Recommended</span></li><li>Show only what has arrived</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">8.4</span><h4>One screen per site</h4><span class="prio p3">P3</span></div>
+    <div class="chips"><span class="chip p-mgmt">DSHQ Security GM</span></div>
+    <p>The RFP asks for every land zone of a site to be visible on one desktop screen, each beat with 12 hourly lines. With 30 or more beats, that becomes hard to read.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Site overview with risk colours, click a beat for the full overlay <span class="rtag">Recommended</span></li><li>All overlays on one screen, as specified</li><li>Typical screen size in the control room: ________</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">8.5</span><h4>2 AM: the engine flags a gap. What happens next?</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-field">QRT lead</span><span class="chip p-mgmt">Site Security Manager</span><span class="chip p-mgmt">Site JCO</span></div>
+    <p>Annex 1 requires a human to approve any change to field deployment. Someone has to be awake, reachable and authorised to approve within minutes, and the gap is only useful if someone can respond.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Approver at night: ☐ Site JCO ☐ Site Manager ☐ HQ control room</li><li>Possible actions: ☐ Send QRT ☐ Re-route a guard ☐ Sound alarm ☐ Request drone</li><li>If nobody approves within ___ min: ☐ Escalate ☐ Record only</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">8.6</span><h4>Teaching the engine what really happened</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-field">Supervisor</span><span class="chip p-mgmt">Site Security Manager</span></div>
+    <p>A prediction engine only improves if it is told the outcome. Was there a real intrusion where it predicted a gap? Was the alert a false alarm? Someone needs to close the loop.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Supervisor or Site Manager marks outcome on each high-risk flag (one tap) <span class="rtag">Recommended</span></li><li>Monthly review at HQ</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">8.7</span><h4>Guards reporting early warning signs</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-adv">Organised gang</span></div>
+    <p>Partly cut trees, digging, footprints, a cut fence, a strange vehicle (Figure 3). A quick report with a photo and location is the strongest early-warning signal the engine can get.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Include structured observation reports <span class="rtag">Recommended</span></li><li>Not in Phase 1</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ 9. DEVICES ============ -->
+<section class="section pb">
+  <div class="sec-head"><div class="sec-num">9</div><div><h2>Cameras, drones, alarms &amp; future devices</h2><div class="lead">Phase 2 is about readiness, not building. Here we agree what Phase 1 must deliver so that Phase 2 is easy.</div></div></div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">9.1</span><h4>Cameras and trail cameras you already have</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-supp">DS IT</span><span class="chip p-supp">Field technician</span></div>
+    <p>The RFP asks the guard app to take live video streams (RTSP) from IP cameras and trail cams. Live video over a weak mobile link drains a phone quickly and rarely gets through. Many trail cameras also only record to a memory card.</p>
+    <div class="reco"><div class="lbl">Our recommendation</div>Cameras connect to the base camp, not to phones. Only alerts, snapshots and summaries travel to HQ. Clips are fetched on request. The architecture we deliver in Phase 1 is ready for this.</div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Number and type of cameras today: ____________</li><li>What did you intend by video in the guard app? ☐ View a nearby camera ☐ Record own video ☐ Not essential</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">9.2</span><h4>Drones and flight plans</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-supp">Drone operator</span><span class="chip p-supp">HR &amp; legal</span></div>
+    <p>Under India's Drone Rules 2021, flights in green zones (up to 400 ft) need no prior permission once the pilot has checked the Digital Sky airspace map. Yellow zones need air traffic control approval. Night flying, flights beyond the pilot's line of sight and automatic launch may need specific approval. We would confirm this with an aviation specialist for your sites.</p>
+    <div class="reco"><div class="lbl">Our recommendation</div>Phase 1 exports each predicted gap (location, time window, confidence) in a format agreed with your drone operator. It never triggers a flight on its own. A person approves every launch.</div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Drones: ☐ Owned ☐ Planned with a partner ☐ Not yet decided</li><li>Certified remote pilots available? Yes / No</li><li>Site airspace zones known? ☐ Green ☐ Yellow ☐ Unknown</li><li>Phase 1 = export only <span class="rtag">Recommended</span></li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">9.3</span><h4>"Trigger alarms at the nearest buildings"</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-supp">Field technician</span></div>
+    <p>What alarm hardware exists today (sirens, floodlights, hooters), and how is it switched (manually, network relay, GSM)? Without a network link at the building, the system can't trigger it remotely.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Existing alarms: ____________</li><li>New alarm hardware to be proposed (priced separately)</li><li>Phase 2</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">9.4</span><h4>Wearables and other future devices</h4><span class="prio p3">P3</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-supp">DS IT</span></div>
+    <p>Which device would be most useful first: a panic wristband, a smartwatch, a dog collar tracker, smart glasses? Knowing the first one helps us size the Phase 1 design without over-building.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>First candidate device: ____________</li><li>Expected timeline: ☐ Year 1 ☐ Year 2 ☐ Year 3</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">9.5</span><h4>Other systems to connect</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-supp">DS IT</span><span class="chip p-supp">HR &amp; legal</span></div>
+    <div class="ask"><div class="lbl">Your input · in scope for Phase 1?</div><ul class="opts"><li>HR / attendance / payroll</li><li>Corporate login (single sign-on) for dashboard users</li><li>Corporate email for the auto-mailers</li><li>ERP / asset registers</li><li>Snowflake and Oracle only, as in Annex 6</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ 10. SECURITY ============ -->
+<section class="section pb">
+  <div class="sec-head"><div class="sec-num">10</div><div><h2>Security, privacy &amp; compliance</h2><div class="lead">Patrol routes and predicted gaps are, in effect, a map of where to break in. We protect them like the asset they protect.</div></div></div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">10.1</span><h4>Who sees what</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-mgmt">DSHQ Security GM</span><span class="chip p-adv">Insider</span><span class="chip p-adv">Colluding supervisor</span></div>
+    <figure>
+      <table>
+        <tr><th>Role</th><th class="c">Next waypoint</th><th class="c">Own trip log</th><th class="c">Beat map</th><th class="c">Live alerts</th><th class="c">Predicted gaps</th><th class="c">Other sites</th><th class="c">Data export</th></tr>
+        <tr><td>Guard / dog handler / gunman</td><td class="c">●</td><td class="c">●</td><td class="c">○</td><td class="c">○</td><td class="c">○</td><td class="c">○</td><td class="c">○</td></tr>
+        <tr><td>Security Supervisor</td><td class="c">◐</td><td class="c">◐</td><td class="c">◐</td><td class="c">◐</td><td class="c">◐</td><td class="c">○</td><td class="c">○</td></tr>
+        <tr><td>Site JCO</td><td class="c">◐</td><td class="c">◐</td><td class="c">◐</td><td class="c">◐</td><td class="c">◐</td><td class="c">○</td><td class="c">○</td></tr>
+        <tr><td>Site Security Manager</td><td class="c">◐</td><td class="c">◐</td><td class="c">◐</td><td class="c">◐</td><td class="c">◐</td><td class="c">○</td><td class="c">○</td></tr>
+        <tr><td>MP Security GM / AGM</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">○</td></tr>
+        <tr><td>DSHQ Security GM (Master Admin)</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">◐</td></tr>
+        <tr><td>Appinventiv support</td><td class="c">○</td><td class="c">○</td><td class="c">○</td><td class="c">○</td><td class="c">○</td><td class="c">○</td><td class="c">○</td></tr>
+      </table>
+      <figcaption><b>Figure 19 · Proposed access (for your amendment).</b> ● full &nbsp;◐ own site or team only &nbsp;○ none. Appinventiv engineers see masked data only, with every access approved and logged. Screenshots are blocked in the app and every screen showing predicted gaps is logged.</figcaption>
+    </figure>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Agreed as proposed</li><li>Amend (mark up the table)</li></ul>
+    <p style="margin-top:6px">The RFP sends gap locations to supervisors by WhatsApp. Should exact coordinates travel over WhatsApp, or should the message say "Gap risk near W6, open app for details"? ☐ Coordinates ☐ Reference only <span class="rtag">Recommended</span></p></div>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 760 200" role="img" aria-label="Tamper response: seal and protect evidence rather than wipe">
+      <defs><marker id="ar5" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0b6e69"/></marker></defs>
+      <g font-size="10.5" text-anchor="middle">
+        <rect x="10" y="20" width="135" height="64" rx="10" fill="#fdf1f0" stroke="#d64545"/><text x="77" y="42" font-weight="700" fill="#b42318">Phone detects</text><text x="77" y="58" fill="#18212f">rooted · fake GPS</text><text x="77" y="72" fill="#18212f">· clock changed</text>
+        <rect x="160" y="20" width="135" height="64" rx="10" fill="#e7f4f2" stroke="#9fd2cc"/><text x="227" y="42" font-weight="700" fill="#0b6e69">Seal</text><text x="227" y="58" fill="#18212f">unsynced records,</text><text x="227" y="72" fill="#18212f">encrypted</text>
+        <rect x="310" y="20" width="135" height="64" rx="10" fill="#e7f4f2" stroke="#9fd2cc"/><text x="377" y="42" font-weight="700" fill="#0b6e69">Send</text><text x="377" y="58" fill="#18212f">sealed records at</text><text x="377" y="72" fill="#18212f">next signal</text>
+        <rect x="460" y="20" width="135" height="64" rx="10" fill="#e7f4f2" stroke="#9fd2cc"/><text x="527" y="42" font-weight="700" fill="#0b6e69">Lock</text><text x="527" y="58" fill="#18212f">app &amp; disconnect;</text><text x="527" y="72" fill="#18212f">alert supervisor</text>
+        <rect x="610" y="20" width="140" height="64" rx="10" fill="#e7f4f2" stroke="#9fd2cc"/><text x="680" y="42" font-weight="700" fill="#0b6e69">Review</text><text x="680" y="58" fill="#18212f">supervisor clears</text><text x="680" y="72" fill="#18212f">or escalates</text>
+      </g>
+      <g stroke="#0b6e69" stroke-width="2" marker-end="url(#ar5)"><line x1="145" y1="52" x2="157" y2="52"/><line x1="295" y1="52" x2="307" y2="52"/><line x1="445" y1="52" x2="457" y2="52"/><line x1="595" y1="52" x2="607" y2="52"/></g>
+      <rect x="160" y="120" width="285" height="56" rx="10" fill="#fff" stroke="#d64545" stroke-dasharray="5 4"/>
+      <text x="302" y="143" text-anchor="middle" font-size="11" font-weight="700" fill="#b42318">RFP as written: wipe immediately</text>
+      <text x="302" y="161" text-anchor="middle" font-size="10.5" fill="#18212f">tonight's unsynced records are lost</text>
+      <line x1="77" y1="84" x2="77" y2="148" stroke="#d64545" stroke-width="1.5"/><line x1="77" y1="148" x2="156" y2="148" stroke="#d64545" stroke-width="1.5"/>
+      <text x="460" y="143" font-size="10.5" fill="#4a5568">Those records may be the only evidence</text>
+      <text x="460" y="159" font-size="10.5" fill="#4a5568">of what happened on the night of a theft.</text>
+    </svg>
+    <figcaption><b>Figure 20 · Protect the device without destroying evidence.</b> Both paths shut out the compromised phone. Ours keeps the record of the night.</figcaption>
+  </figure>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">10.2</span><h4>What happens when tampering is detected</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-adv">Insider</span><span class="chip p-supp">HR &amp; legal</span></div>
+    <p>Some low-cost phones also show up as "modified" out of the box. We'd treat a first detection as a supervisor review, not an accusation.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Seal → send → lock → review (Figure 20) <span class="rtag">Recommended</span></li><li>Wipe immediately, as in the RFP</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">10.3</span><h4>A phone is lost or stolen while offline</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-adv">Organised gang</span><span class="chip p-supp">DS IT</span></div>
+    <p>A remote wipe can't reach a phone with no signal. Instead, the data on it locks itself once the shift's access expires, plus a short grace period, even if the phone never reconnects.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Grace period after shift end: ☐ 2 h ☐ 6 h <span class="rtag">Recommended</span> ☐ 24 h</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">10.4</span><h4>Your security standards and reviews</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-supp">DS IT</span></div>
+    <p>We will encrypt data on phones, servers and base-camp equipment and in transit, with a unique identity per device and regularly rotated keys. Is there a DS information-security policy, review board or certification we should design to? The RFP asks for White-Box Cryptography (WBC) to be priced as an add-on, outside the pilot. That usually means a licensed third-party SDK.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>DS policy / standard to follow: ____________</li><li>Independent security testing (VAPT) before go-live: ☐ by DS ☐ by Appinventiv ☐ third party</li><li>WBC as a priced option after the pilot, as in the RFP</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">10.5</span><h4>Guards' personal data and consent</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-supp">HR &amp; legal</span><span class="chip p-supp">Security agency</span></div>
+    <p>Location traces, fingerprint logins, photos and behaviour scores are personal data under India's Digital Personal Data Protection Act, 2023. This is especially sensitive on personal phones and for agency-employed guards. The RFP already requires tracking to stop off-shift; we would show this visibly in the app.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Consent collected by: ☐ DS ☐ Security agency</li><li>Keep detailed location traces for: ☐ 90 days ☐ 1 year ☐ other ____; summaries for ____ years</li><li>DS data protection contact: ____________</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">10.6</span><h4>Patrol records as evidence</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-ext">Police &amp; Forest Dept.</span><span class="chip p-ext">Insurer</span><span class="chip p-supp">HR &amp; legal</span></div>
+    <p>If records may support a police complaint, an insurance claim or disciplinary action, we will make the audit trail tamper-evident and able to support the certificate needed for electronic records under the Bharatiya Sakshya Adhiniyam, 2023.</p>
+    <div class="ask"><div class="lbl">Your input · likely uses</div><ul class="opts"><li>Police complaints / FIRs</li><li>Insurance claims</li><li>Disciplinary action</li><li>Internal review only</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">10.7</span><h4>Maps and where data lives</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-supp">DS IT</span></div>
+    <p>The RFP refers to Google Maps. Google's terms generally don't allow map tiles to be saved for offline use, and every map request reveals the area being viewed. We propose offline maps hosted in your environment, ideally with your own survey or drone imagery as the base layer. All data stays in India.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Survey / drone imagery of the sites available</li><li>Offline maps hosted by DS <span class="rtag">Recommended</span></li><li>Google Maps required for the HQ dashboard (online use only)</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ 11. PILOT ============ -->
+<section class="section pb">
+  <div class="sec-head"><div class="sec-num">11</div><div><h2>Pilot, training &amp; adoption</h2><div class="lead">The pilot is where trust is won or lost, with your guards as much as with your leadership.</div></div></div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">11.1</span><h4>The ten pilot users</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-field">All field roles</span></div>
+    <p>A pilot with only foot guards would not test dog handlers' breaks, gunmen's constraints or supervisors' roaming.</p>
+    <div class="ask"><div class="lbl">Your input · planned mix</div><p>Guards ___ &nbsp; Dog handlers ___ &nbsp; Gunmen ___ &nbsp; Supervisors ___ &nbsp; JCO ___ &nbsp; Site Manager ___</p></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">11.2</span><h4>Measuring the pass criteria the same way</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-mgmt">DSHQ Security GM</span><span class="chip p-mgmt">DS Management</span></div>
+    <table>
+      <tr><th>RFP criterion</th><th>What we propose to agree</th></tr>
+      <tr><td>100% of offline data synced within 15 min of regaining connectivity</td><td>"Connectivity" = the phone reaches the server (logged by the phone). Measured from that moment. Phones that are off or damaged are excluded.</td></tr>
+      <tr><td>Battery lasts ≥14 h with continuous GPS</td><td>On the agreed pilot phone model, fully charged at 6 PM, normal patrol use, GPS sampling as designed.</td></tr>
+      <tr><td>Site Managers create daily reports independently</td><td>Without help, for 10 consecutive working days.</td></tr>
+      <tr><td>HQ reviews the PSTPO without daily helpdesk support</td><td>No helpdesk tickets about PSTPO use in the final 3 weeks.</td></tr>
+    </table>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Agreed</li><li>Amend in a working session</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">11.3</span><h4>Running alongside today's process</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-field">Supervisor</span><span class="chip p-mgmt">Site Security Manager</span></div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Keep paper registers in parallel for the first 4 weeks <span class="rtag">Recommended</span></li><li>Switch over fully from day one</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">11.4</span><h4>Training people who change often</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-supp">Security agency</span><span class="chip p-field">Foot guard</span></div>
+    <p>Guard turnover means training never really ends. We suggest training at the site, a trained "champion" at each site who can onboard new guards, and short video guides in the guards' own languages.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>A champion can be nominated at each site <span class="rtag">Recommended</span></li><li>Training at the site is possible (night training too)</li><li>Approximate guard turnover per year: ____%</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">11.5</span><h4>Introducing the system to guards</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-supp">Security agency</span><span class="chip p-supp">HR &amp; legal</span></div>
+    <p>How the system is first explained decides whether guards help it work or work around it.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>DS security leadership introduces it in person, with Appinventiv present <span class="rtag">Recommended</span></li><li>Agency / supervisors introduce it</li><li>Any union or worker-representation considerations: ____________</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">11.6</span><h4>Who a guard calls at 2 AM when the app misbehaves</h4><span class="prio p2">P2</span></div>
+    <div class="chips"><span class="chip p-field">Foot guard</span><span class="chip p-supp">Appinventiv on-call</span></div>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Guard → Supervisor → site champion → Appinventiv night line <span class="rtag">Recommended</span></li><li>Guard calls Appinventiv directly</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ 12. COMMERCIAL ============ -->
+<section class="section pb">
+  <div class="sec-head"><div class="sec-num">12</div><div><h2>Commercials, responsibilities &amp; governance</h2><div class="lead">Clear boundaries now mean no disputes later.</div></div></div>
+
+  <figure>
+    <div class="grid2" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="card" style="border-color:#9fd2cc"><h5 style="color:#0b6e69">Appinventiv delivers &amp; supports</h5><ul><li>Guard app, dashboards, sync engine</li><li>Alert and escalation logic</li><li>Prediction engine and PSTPO</li><li>Base-camp software (if chosen)</li><li>Integrations to Oracle / Snowflake</li><li>Training, hand-holding, SLA support</li></ul></div>
+      <div class="card" style="border-color:#d4cbf5"><h5 style="color:#5b3cc4">DS Group provides</h5><ul><li>AWS account / servers, Oracle, Snowflake</li><li>Master data: sites, beats, waypoints, people</li><li>Power, shelter &amp; physical security at sites</li><li>Phones? Tags? Base-camp hardware? <b>(to confirm)</b></li><li>Escalation matrix and approvers</li><li>Guard consent and HR policy</li></ul></div>
+      <div class="card"><h5 style="color:#475467">Third parties</h5><ul><li>Mobile operators (coverage)</li><li>Meta / WhatsApp (delivery, pricing)</li><li>Security SDK vendor (WBC)</li><li>Satellite / SMS providers</li><li>Drone operator &amp; airspace authorities</li><li>Phone manufacturers</li></ul></div>
+    </div>
+    <figcaption><b>Figure 21 · Who is responsible for what (proposed).</b> Our service levels cover what we control. Items in the right-hand column are recorded and reported, but sit outside our uptime and resolution commitments.</figcaption>
+  </figure>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">12.1</span><h4>Responsibility boundaries and SLA measurement</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-mgmt">DS Management</span><span class="chip p-supp">DS IT</span></div>
+    <p>The RFP treats a sync failure as an outage, and asks for a 15-minute response and 2-hour fix around the clock. We fully support strong service levels for what we run. A site without signal, a dead phone or a Meta outage can't be fixed by us in two hours.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Agree the boundaries in Figure 21 <span class="rtag">Recommended</span></li><li>Discuss in a working session</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">12.2</span><h4>Recurring third-party costs</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-mgmt">DS Management</span></div>
+    <p>WhatsApp messages, SMS, SIMs and data, satellite messaging, security SDK licences and map services depend on usage and on suppliers' price changes.</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Billed at actual cost, with monthly reporting <span class="rtag">Recommended</span></li><li>Included in a fixed fee with an agreed usage cap</li><li>DS contracts these directly</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">12.3</span><h4>Hardware procurement</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-mgmt">DS Management</span><span class="chip p-supp">Field technician</span></div>
+    <div class="ask"><div class="lbl">Your input · who procures?</div>
+      <table><tr><th>Item</th><th class="c">DS</th><th class="c">Appinventiv</th><th class="c">Not needed</th></tr>
+        <tr><td>Phones for guards</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td></tr>
+        <tr><td>Power banks</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td></tr>
+        <tr><td>NFC tags / QR plates &amp; mounting</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td></tr>
+        <tr><td>Base-camp server, enclosure, solar</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td></tr>
+        <tr><td>Field radio nodes</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td></tr>
+        <tr><td>Sirens / alarm relays</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td></tr>
+      </table></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">12.4</span><h4>Retention and guarantees</h4><span class="prio p3">P3</span></div>
+    <div class="chips"><span class="chip p-mgmt">DS Management</span></div>
+    <p>The RFP holds back 15% for four years, with service credits deducted from it. Would a performance bank guarantee of equal value be acceptable in its place?</p>
+    <div class="ask"><div class="lbl">Your input</div><ul class="opts"><li>Open to a bank guarantee</li><li>Retention as in the RFP</li></ul></div>
+  </div>
+
+  <div class="q">
+    <div class="q-top"><span class="qid">12.5</span><h4>Timeline and points of contact</h4><span class="prio p1">P1</span></div>
+    <div class="chips"><span class="chip p-mgmt">DS Management</span></div>
+    <p>The RFP's published dates (queries by 30 June, submission by 30 July, pilot decision by 15 September 2026) have passed. Could you confirm the current timeline, and nominate contacts so that questions reach the right person quickly?</p>
+    <div class="ask"><div class="lbl">Your input</div><p>Revised submission date: ________ &nbsp; Pilot start target: ________</p>
+      <p>Contacts: Security ________ &nbsp; IT / InfoSec ________ &nbsp; Legal / DPO ________ &nbsp; Procurement ________ &nbsp; Pilot site ________</p></div>
+  </div>
+</section>
+
+<!-- ============ 13. DEFAULTS & NEXT STEPS ============ -->
+<section class="section pb">
+  <div class="sec-head"><div class="sec-num">13</div><div><h2>Our recommended defaults &amp; next steps</h2><div class="lead">If a question is left open, this is what we will assume in our proposal, and we will say so clearly.</div></div></div>
+  <table>
+    <tr><th>#</th><th>Area</th><th>Default assumption</th></tr>
+    <tr><td>1</td><td>Location</td><td>Phone's satellite GPS (works with no network), plus NFC tags; three verification levels on every check-in</td></tr>
+    <tr><td>2</td><td>Offline</td><td>Phones and base camp work for 72 hours with no contact; rosters published 7 days ahead; supervisor hand-over code</td></tr>
+    <tr><td>3</td><td>Data</td><td>Patrol records are never edited, only added; duty conflicts resolved by role, then time, always with notification</td></tr>
+    <tr><td>4</td><td>Phones</td><td>Company-issued Android model for the pilot</td></tr>
+    <tr><td>5</td><td>Infrastructure</td><td>Phones-only for the pilot; base camp or radio nodes decided per site after the coverage survey</td></tr>
+    <tr><td>6</td><td>Alerts</td><td>WhatsApp + SMS fallback; "live" vs "recovered" labels; acknowledgement for critical alerts; disruption mode</td></tr>
+    <tr><td>7</td><td>Fairness</td><td>Three-week calibration with no penalties; supervisor annotations; positive recognition</td></tr>
+    <tr><td>8</td><td>Safety</td><td>SOS, silent intruder alert, observation reports, "no movement" check</td></tr>
+    <tr><td>9</td><td>AI</td><td>Explainable estimates with confidence and data freshness; a human approves every field action</td></tr>
+    <tr><td>10</td><td>Drones</td><td>Phase 1 exports gap locations and times only; no automatic launch</td></tr>
+    <tr><td>11</td><td>Security</td><td>Guards see the next waypoint only; seal-then-lock on tamper; offline data auto-locks after the shift</td></tr>
+    <tr><td>12</td><td>Commercial</td><td>Third-party usage billed at actual cost; SLA covers systems Appinventiv operates</td></tr>
+  </table>
+
+  <h3 class="sub">Proposed next steps</h3>
+  <div class="grid2">
+    <div class="card"><h5>1 · Walk-through call (90 minutes)</h5><p class="muted" style="font-size:13px;margin:0">We take your team through the P1 questions together. Many can be answered in the room.</p></div>
+    <div class="card"><h5>2 · One night in the field</h5><p class="muted" style="font-size:13px;margin:0">Two of our team walk a full shift with your guards at Kaudiya: route, breaks, handover.</p></div>
+    <div class="card"><h5>3 · Coverage &amp; path survey</h5><p class="muted" style="font-size:13px;margin:0">A night-time signal and path survey of the pilot block, which feeds the final architecture.</p></div>
+    <div class="card"><h5>4 · Written responses &amp; proposal</h5><p class="muted" style="font-size:13px;margin:0">Your answers in this document become the assumptions schedule of our proposal, so nothing is left implicit.</p></div>
+  </div>
+  <p style="margin-top:22px">We would rather ask these questions now, together with you, than discover the answers on a wet night in August. Thank you for your time and candour.</p>
+  <p><b>Appinventiv · AI Patrol solution team</b></p>
+  <div class="footer">Confidential · Prepared by Appinventiv for DS Group · Draft for discussion · All names, IDs, numbers and maps are illustrative. External regulatory references (DPDP Act 2023, Drone Rules 2021, Bharatiya Sakshya Adhiniyam 2023) are provided for context and will be confirmed with specialist advice for your sites.</div>
+</section>
+
+</div>
+</body>
+</html>
