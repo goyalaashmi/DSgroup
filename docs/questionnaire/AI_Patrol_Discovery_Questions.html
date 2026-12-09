@@ -66,12 +66,11 @@
 <div class="intro">
   <p>As your technology partner for AI Patrol, Appinventiv will design, build and run the system set out in the RFP: the duty dashboard, the guard app, escalation alerts and the Patrol Space-Time Prediction Overlay (PSTPO).</p>
   <p>The RFP tells us <i>what</i> the system must do. To build it so it holds up on a real night at your sites, we need some information that only your team has: long stretches without signal, guards on their own phones, monsoon rain, data that reaches HQ hours late. Each question below opens with a short note on why we are asking, often pointing to the RFP section it comes from, and what we will build with your answer.</p>
-  <p>We'd suggest going through these in one short working session per area, with the right people from your side.</p>
   <div class="map">
     <div class="F"><b>Functional</b>How guards and admins will use the system, offline and online</div>
     <div class="T"><b>Technical</b>Hosting, edge hardware, connectivity, phones</div>
-    <div class="C"><b>Compliance</b>Encryption standards, map data, privacy, regulation</div>
-    <div class="S"><b>Security</b>Tampering, insider risk, physical and access security</div>
+    <div class="C"><b>Compliance</b>Encryption standards, map data and data storage</div>
+    <div class="S"><b>Security</b>Tampering, lost phones and site equipment</div>
   </div>
 </div>
 
@@ -127,7 +126,6 @@
 <section class="part F pb">
   <div class="part-head"><span class="tag">F</span><h2>Functional</h2></div>
   <p class="part-lead">How guards, supervisors and managers will use the system day to day, especially when there is no network.</p>
-  <p class="who">Best discussed with: DSHQ / MP Security GM, a Site Security Manager and a supervisor.</p>
 
   <h3>The guard's shift</h3>
   <div class="q"><span class="n">F1</span><div><h4>Where guards gather before and after the shift</h4>
@@ -305,7 +303,6 @@
 <section class="part T pb">
   <div class="part-head"><span class="tag">T</span><h2>Technical</h2></div>
   <p class="part-lead">Where the system will run, what hardware is already on the ground, and how data moves when connectivity comes and goes.</p>
-  <p class="who">Best discussed with: DS IT (infrastructure, AWS, Oracle / Snowflake), plus someone who knows the sites' equipment.</p>
 
   <h3>Hosting and the central system</h3>
   <figure><svg viewBox="0 0 760 235" role="img" aria-label="Three tiers: guard phone, base camp, DS cloud, with the links that can break">
@@ -362,42 +359,34 @@
     </svg><figcaption><b>Where the central system could run.</b> The RFP mentions both DS servers (Section 12) and DS's AWS account (Annex 6).</figcaption></figure>
 
   <div class="q"><span class="n">T1</span><div><h4>Where the central system runs</h4>
-    <p class="ctx"><b>Why we ask:</b> Even with servers at the sites, HQ needs one central system where all five sites come together: the HQ dashboards, cross-site alert counts, the prediction engine and the link to Oracle and Snowflake. Section 12 says on-premise on DS servers; Annex 6 says DS's AWS account (EKS). We'll design for whichever you confirm.</p>
-    <p class="ask">Should the central system run in your AWS account, on DS servers, or across both? Who will operate it day to day?</p></div></div>
+    <p class="ctx"><b>Why we ask:</b> Even with servers at the sites, HQ needs one central system where all five sites come together: the HQ dashboards, cross-site alert counts, the prediction engine and the link to Oracle and Snowflake. Section 12.a says the solution is hosted "On-Premise, using existing DS Servers", while Annex 6 asks for deployment in DS's AWS account on EKS and for data to flow into Snowflake, which runs only in the cloud. So we read "on-premise" as applying to some parts, not all.</p>
+    <p class="ask">Which parts must sit on DS premises, and which can run in your AWS account? Who will operate the central system day to day?</p></div></div>
 
   <div class="q"><span class="n">T2</span><div><h4>AWS details</h4>
-    <p class="ctx"><b>Why we ask:</b> To set up environments, security rules and cost estimates inside your account.</p>
-    <p class="ask">Which region? A dedicated account, or an existing EKS cluster? Which security guardrails and environments (test, production, disaster recovery) are required, and who is billed?</p></div></div>
+    <p class="ctx"><b>Why we ask:</b> To set up environments and security rules inside your account.</p>
+    <p class="ask">Which region? A dedicated account, or an existing EKS cluster? Which security guardrails and environments (test, production, disaster recovery) are required?</p></div></div>
 
   <div class="q"><span class="n">T3</span><div><h4>On-premise details</h4>
     <p class="ctx"><b>Why we ask:</b> If any part runs on DS servers, we need to size it against what you already have.</p>
     <p class="ask">Where are the data centre and backup site? What platform runs there (virtual machines, Kubernetes)? Is there spare capacity, and how good is the internet link?</p></div></div>
 
   <div class="q"><span class="n">T4</span><div><h4>Oracle, MySQL and Snowflake</h4>
-    <p class="ctx"><b>Why we ask:</b> Annex 6 makes Oracle / MySQL the master record for personnel, geofences and site hierarchy, and Snowflake the home for history and AI. We need to know how we may connect to them.</p>
-    <p class="ask">Which versions run, and where? May we write to Oracle, or only read from it? Which connection methods are allowed? Who pays for the Snowflake usage this system creates?</p></div></div>
+    <p class="ctx"><b>Why we ask:</b> Annex 6 asks us not to introduce new core databases, makes Oracle / MySQL the master record for personnel, geofences and site hierarchy, and Snowflake the home for history and AI. We need to know how we may connect to them.</p>
+    <p class="ask">Which versions run, and where? May we write to Oracle, or only read from it? Which connection methods are allowed?</p></div></div>
 
   <h3>Edge hardware at the sites</h3>
   <div class="q"><span class="n">T5</span><div><h4>Hardware already installed</h4>
     <p class="ctx"><b>Why we ask:</b> We understand some edge hardware, possibly Raspberry Pi units, may already be at the sites. If so, we'd rather design around it than replace it.</p>
     <p class="ask">For the units already installed:</p>
-    <ul><li>How many, and at which sites and locations?</li><li>Which model, memory and storage (SD card or SSD)?</li><li>What do they run today, who set them up, and who manages them?</li><li>How are they powered, housed and connected?</li></ul></div></div>
+    <ul><li>How many, and at which sites and locations?</li><li>Which model, memory and storage (SD card or SSD)?</li><li>What do they run today?</li><li>How are they connected to the network?</li></ul></div></div>
 
-  <div class="q"><span class="n">T6</span><div><h4>Reuse, or new hardware, and who provides it</h4>
-    <p class="ctx"><b>Why we ask:</b> Hardware changes the cost and the plan. Raspberry Pi units suit light work. They need care where power is unreliable (SD cards can corrupt when power is cut), and they have no built-in secure chip for storing encryption keys. So we need to know whether existing units will carry AI Patrol, and who buys any new ones.</p>
-    <p class="ask">Should AI Patrol use the existing units, or is new hardware expected? If new, will DS Group or Appinventiv provide it?</p></div></div>
+  <div class="q"><span class="n">T6</span><div><h4>Existing units or new ones</h4>
+    <p class="ctx"><b>Why we ask:</b> The site server will sync guards' phones, raise alerts locally and hold encrypted patrol data, sometimes for days without a link to HQ. We'll write the edge software and its hardware specification around whatever units AI Patrol will actually run on, so we need to know which those are before we size it.</p>
+    <p class="ask">Will AI Patrol run on the units already installed, or is new hardware planned for this project? If new, is there a preferred make, an approved hardware list or a procurement process our specification should follow?</p></div></div>
 
   <div class="q"><span class="n">T7</span><div><h4>How many units, and where</h4>
     <p class="ctx"><b>Why we ask:</b> A site server's Wi-Fi typically reaches the guard room and its surroundings, not the whole plantation. Where the units sit decides what they can do: sync phones at shift start and end, run local alerts, or cover the beats themselves.</p>
     <p class="ask">Do you see one unit per site, per land block, or at points along the beats? Is there a guarded building with power at each site?</p></div></div>
-
-  <div class="q"><span class="n">T8</span><div><h4>Looking after the hardware</h4>
-    <p class="ctx"><b>Why we ask:</b> Units in remote sites need someone to install, fix and replace them, often in heat or rain. The RFP's support levels have to match who that is.</p>
-    <p class="ask">Who will install, maintain and replace units? Are spares kept at site? Is remote access to the units possible?</p></div></div>
-
-  <div class="q"><span class="n">T9</span><div><h4>Power and conditions</h4>
-    <p class="ctx"><b>Why we ask:</b> To choose enclosures, backup power and how the units shut down safely.</p>
-    <p class="ask">What power is available at each location (mains, generator, solar), and for how many hours a day? How warm or damp do equipment rooms get in summer and the monsoon?</p></div></div>
 
   <h3>Connectivity, rain and offline processing</h3>
   <figure><svg viewBox="0 0 760 285" role="img" aria-label="Illustrative signal coverage map of one beat">
@@ -436,53 +425,49 @@
       <text x="280" y="270" font-size="11" text-anchor="middle" fill="#14284b" font-weight="600">On this beat, W2 and W4 sit in dead zones: check-ins there are always offline.</text>
     </svg><figcaption><b>What a coverage map looks like (illustrative).</b> It shows where data can be live and where it will always arrive later.</figcaption></figure>
 
-  <div class="q"><span class="n">T10</span><div><h4>Mobile coverage</h4>
+  <div class="q"><span class="n">T8</span><div><h4>Mobile coverage</h4>
     <p class="ctx"><b>Why we ask:</b> Coverage decides where alerts can be live, where data will arrive late, and whether extra radio equipment is worth it.</p>
     <p class="ask">Which mobile operators work at each site, and where are the dead zones? Is there any coverage data? Could we walk the beats together at night to measure it?</p></div></div>
 
-  <div class="q"><span class="n">T11</span><div><h4>Longest outages</h4>
+  <div class="q"><span class="n">T9</span><div><h4>Longest outages</h4>
     <p class="ctx"><b>Why we ask:</b> This sets how much data phones and site servers must hold, and how long a guard's login stays valid offline.</p>
     <p class="ask">What's the longest a site has been without network, for example in the monsoon? How long should a site be able to run entirely on its own?</p></div></div>
 
-  <div class="q"><span class="n">T12</span><div><h4>Internet at the sites</h4>
+  <div class="q"><span class="n">T10</span><div><h4>Internet at the sites</h4>
     <p class="ctx"><b>Why we ask:</b> Site servers need some link to the central system, even an intermittent one.</p>
     <p class="ask">Is there broadband, VSAT or any wired connection at any site today? Are SIM-based routers or satellite messaging options you'd consider?</p></div></div>
 
-  <div class="q"><span class="n">T13</span><div><h4>What must work when a site is cut off</h4>
-    <p class="ctx"><b>Why we ask:</b> Everything that must work at the site without HQ has to run on the site server. That decides its size and cost.</p>
+  <div class="q"><span class="n">T11</span><div><h4>What must work when a site is cut off</h4>
+    <p class="ctx"><b>Why we ask:</b> Everything that must work at the site without HQ has to run on the site server. That decides how capable it needs to be.</p>
     <p class="ask">Which functions must keep working at a site with no connection to HQ: local alerts, the site dashboard, predictions? Which can wait until the link returns?</p></div></div>
 
   <h3>Phones and computers</h3>
-  <div class="q"><span class="n">T14</span><div><h4>Guards' personal phones</h4>
+  <div class="q"><span class="n">T12</span><div><h4>Guards' personal phones</h4>
     <p class="ctx"><b>Why we ask:</b> The RFP (Section 6.d) expects guards to use their own phones, and asks for support from Android 10 and iOS 14 within a 15–20% battery budget per 12-hour shift. To publish a minimum phone specification and test on the right models, we need to know what guards actually carry. Section 15.d also mentions vendor-managed device management, which applies only to company-owned phones.</p>
-    <p class="ask">Can you confirm all guards will use personal phones? Roughly how many have smartphones? Which models and Android versions are common, and do they have NFC? Who pays for mobile data? What should happen if a guard's phone can't run the app?</p></div></div>
+    <p class="ask">Can you confirm all guards will use personal phones? Roughly how many have smartphones? Which models and Android versions are common, and do they have NFC? What should happen if a guard's phone can't run the app?</p></div></div>
 
-  <div class="q"><span class="n">T15</span><div><h4>Installing and updating the app</h4>
+  <div class="q"><span class="n">T13</span><div><h4>Installing and updating the app</h4>
     <p class="ctx"><b>Why we ask:</b> On personal phones, the app is either on the public Play Store or shared privately. This affects security, updates and who appears as the publisher.</p>
     <p class="ask">Should the guard app be on the public Play Store or distributed privately? Under whose developer account should it be published? Are there any iPhones among field staff?</p></div></div>
 
-  <div class="q"><span class="n">T16</span><div><h4>Computers used for the dashboard</h4>
-    <p class="ctx"><b>Why we ask:</b> The offline dashboard saves unsynced work inside the browser. Some company IT policies clear browser data at logout, which would delete duties saved offline.</p>
-    <p class="ask">Which devices and browsers will managers use? Do your IT policies clear browser data or block offline storage?</p></div></div>
-
-  <div class="q"><span class="n">T17</span><div><h4>Cameras and future devices</h4>
+  <div class="q"><span class="n">T14</span><div><h4>Cameras and future devices</h4>
     <p class="ctx"><b>Why we ask:</b> Section 5.b.iii asks the guard app to take video streams from IP cameras and trail cameras. Phase 2 adds drones and wearables. We need to know what exists, so the Phase 1 design leaves room for it.</p>
     <p class="ask">What cameras or trail cameras are installed today? What did you have in mind for video in the guard app? Which future device matters most, and when?</p></div></div>
 
   <h3>Technology stack and operations</h3>
-  <div class="q"><span class="n">T18</span><div><h4>Technology preferences</h4>
-    <p class="ctx"><b>Why we ask:</b> If your IT team will maintain the system after handover, it should be built with technologies they know and have approved.</p>
-    <p class="ask">Is there an approved technology list? What are your team's main skills? Who will maintain the system after handover?</p></div></div>
+  <div class="q"><span class="n">T15</span><div><h4>Technology preferences</h4>
+    <p class="ctx"><b>Why we ask:</b> The RFP names several options for most layers, for example Kafka, RabbitMQ or Kinesis for messaging, React Native, Flutter or native for the app, and InfluxDB or TimescaleDB for time-series data. We'd like to build on what DS prefers.</p>
+    <p class="ask">What is your preferred technology stack for this system?</p></div></div>
 
-  <div class="q"><span class="n">T19</span><div><h4>Other systems to connect</h4>
-    <p class="ctx"><b>Why we ask:</b> To scope integration work alongside Oracle and Snowflake.</p>
-    <p class="ask">Should the system connect to HR or payroll, corporate sign-in, or corporate email for the auto-mailers?</p></div></div>
+  <div class="q"><span class="n">T16</span><div><h4>Integrations</h4>
+    <p class="ctx"><b>Why we ask:</b> Beyond Oracle, Snowflake, WhatsApp and Digital Sky named in the RFP, each further connection is its own piece of work to plan.</p>
+    <p class="ask">What integrations are required?</p></div></div>
 
-  <div class="q"><span class="n">T20</span><div><h4>Scale and recovery</h4>
-    <p class="ctx"><b>Why we ask:</b> These numbers decide server size, backups and cost.</p>
-    <p class="ask">How many users do you expect in Year 1 and Year 3? How much central downtime or data loss is acceptable? How long should history be kept?</p></div></div>
+  <div class="q"><span class="n">T17</span><div><h4>Expected users</h4>
+    <p class="ctx"><b>Why we ask:</b> These numbers decide how we size and scale the servers.</p>
+    <p class="ask">What is the expected total number of users, and the expected number of concurrent users?</p></div></div>
 
-  <div class="q"><span class="n">T21</span><div><h4>Monitoring</h4>
+  <div class="q"><span class="n">T18</span><div><h4>Monitoring</h4>
     <p class="ctx"><b>Why we ask:</b> So our support team can watch system health with your tools, and security logs reach the right team.</p>
     <p class="ask">Which monitoring and logging tools do you use? Should security logs go to an existing security operations team?</p></div></div>
 </section>
@@ -490,8 +475,7 @@
 <!-- ================= COMPLIANCE ================= -->
 <section class="part C pb">
   <div class="part-head"><span class="tag">C</span><h2>Compliance</h2></div>
-  <p class="part-lead">The standards, policies and regulations the system must meet, from encryption to map data to guards' personal data.</p>
-  <p class="who">Best discussed with: DS IT / Information Security, Legal / Data Protection and HR.</p>
+  <p class="part-lead">The standards and policies the system must meet for encryption, map data and data storage.</p>
 
   <h3>Encryption</h3>
   <div class="q"><span class="n">C1</span><div><h4>Your encryption standards</h4>
@@ -507,49 +491,24 @@
     <p class="ask">Is that still the intent? Do you have a preferred vendor?</p></div></div>
 
   <div class="q"><span class="n">C4</span><div><h4>Security testing</h4>
-    <p class="ctx"><b>Why we ask:</b> To plan time and budget for testing before go-live.</p>
-    <p class="ask">Do you expect independent security testing (VAPT) before go-live, and who should carry it out?</p></div></div>
+    <p class="ctx"><b>Why we ask:</b> To plan testing time before go-live.</p>
+    <p class="ask">Do you expect independent security testing (VAPT) before go-live, and against which standard?</p></div></div>
 
   <h3>Map and location data</h3>
   <div class="q"><span class="n">C5</span><div><h4>Map source</h4>
     <p class="ctx"><b>Why we ask:</b> Section 5.e.i draws patrol lines on Google Maps. For offline use, maps must be stored on devices, and Google's terms limit that. Every online map request also sends the area being viewed to the map provider.</p>
     <p class="ask">Are you comfortable with farm locations passing through a third-party map service? Do you have survey or drone imagery we could use as an offline base map?</p></div></div>
 
-  <div class="q"><span class="n">C6</span><div><h4>Who may see maps and predicted gaps</h4>
-    <p class="ctx"><b>Why we ask:</b> Waypoints, routes and predicted gaps together show where the land is least watched. Access to them has to be designed role by role.</p>
-    <p class="ask">Which roles should see which of these? Should gap locations go out on WhatsApp (as Section 5.e.v describes), or stay inside the app?</p></div></div>
-
-  <div class="q"><span class="n">C7</span><div><h4>Where data is stored</h4>
+  <div class="q"><span class="n">C6</span><div><h4>Where data is stored</h4>
     <p class="ctx"><b>Why we ask:</b> This decides hosting regions and which third-party services we may use.</p>
     <p class="ask">Must all data stay within India? Is it acceptable for alert content to pass through WhatsApp (Meta)?</p></div></div>
 
-  <h3>Personal data and regulation</h3>
-  <div class="q"><span class="n">C8</span><div><h4>Guards' personal data</h4>
-    <p class="ctx"><b>Why we ask:</b> Location traces, fingerprint logins and behaviour data are personal data under the DPDP Act 2023. On personal phones, consent and retention have to be built into the app.</p>
-    <p class="ask">Who will collect guards' consent: DS or the agency? How long should data be kept? Who is your data protection contact?</p></div></div>
-
-  <div class="q"><span class="n">C9</span><div><h4>Tracking boundaries</h4>
-    <p class="ctx"><b>Why we ask:</b> Section 6.d.ii requires that tracking can't run off-shift. On personal phones, how tracking is explained affects whether guards accept it.</p>
-    <p class="ask">Are there union, agency or HR considerations we should know about? Should guards be able to see their own records?</p></div></div>
-
-  <div class="q"><span class="n">C10</span><div><h4>Records as evidence</h4>
-    <p class="ctx"><b>Why we ask:</b> If records may be used outside DS, they need tamper-evident storage and a supporting certificate under the Bharatiya Sakshya Adhiniyam, 2023.</p>
-    <p class="ask">Will patrol records be used for police complaints, insurance claims or disciplinary action?</p></div></div>
-
-  <div class="q"><span class="n">C11</span><div><h4>Logs and incident reporting</h4>
-    <p class="ctx"><b>Why we ask:</b> CERT-In requires logs to be kept in India for 180 days and incidents reported within 6 hours. You may have stricter internal rules.</p>
-    <p class="ask">Are there internal requirements beyond CERT-In's?</p></div></div>
-
-  <div class="q"><span class="n">C12</span><div><h4>Drone regulation</h4>
-    <p class="ctx"><b>Why we ask:</b> The flight-plan feature has to match how, and by whom, drones are legally flown at your sites.</p>
-    <p class="ask">Are the sites' airspace zones on Digital Sky known? Who would hold drone registrations and pilot certificates? Have night operations been discussed with the authorities?</p></div></div>
 </section>
 
 <!-- ================= SECURITY ================= -->
 <section class="part S pb">
   <div class="part-head"><span class="tag">S</span><h2>Security</h2></div>
   <p class="part-lead">How the system holds up against people trying to game it, steal it or misuse it, from outside and inside.</p>
-  <p class="who">Best discussed with: DSHQ Security GM and DS Information Security.</p>
 
   <h3>Gaming the system</h3>
   <div class="q"><span class="n">S1</span><div><h4>What you have seen</h4>
@@ -597,7 +556,7 @@
     <p class="ctx"><b>Why we ask:</b> A remote wipe can't reach a phone that is offline, and a guard who leaves keeps their own phone. So the app itself has to lock its data after a set time.</p>
     <p class="ask">How quickly must DS data on a lost phone, or on a departed guard's phone, become unusable?</p></div></div>
 
-  <h3>Site equipment and access</h3>
+  <h3>Site equipment and incidents</h3>
   <figure><svg viewBox="0 0 760 275" role="img" aria-label="Threats to a base camp server and baseline protections">
       <rect x="290" y="105" width="180" height="90" rx="12" fill="#14284b"/>
       <text x="380" y="135" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Base camp server</text>
@@ -621,34 +580,10 @@
     <p class="ctx"><b>Why we ask:</b> Someone planning a theft may switch off or remove site equipment first. Its placement and the alert when it goes silent need to be planned together.</p>
     <p class="ask">Where would site servers be placed, and who guards them? Has equipment at the sites been tampered with before? Who should be told if a unit goes silent?</p></div></div>
 
-  <div class="q"><span class="n">S7</span><div><h4>Dashboard access</h4>
-    <p class="ctx"><b>Why we ask:</b> The dashboards show routes and gaps across all sites, so sign-in needs to be strong.</p>
-    <p class="ask">Should dashboard users sign in with corporate accounts and a second factor? Should agency staff have any access?</p></div></div>
-
-  <div class="q"><span class="n">S8</span><div><h4>Changing the alert rules</h4>
-    <p class="ctx"><b>Why we ask:</b> The RFP lets the Master Admin change alert thresholds. A quiet change could hide a pattern just as well as a switched-off phone.</p>
-    <p class="ask">Who may change thresholds or turn alerts off? Should a change need a second approval?</p></div></div>
-
-  <div class="q"><span class="n">S9</span><div><h4>Our engineers' access</h4>
-    <p class="ctx"><b>Why we ask:</b> Our team needs some access to build and support the system. You should decide its limits.</p>
-    <p class="ask">What access may Appinventiv engineers have to production systems and data, and how should it be approved and logged?</p></div></div>
-
-  <div class="q"><span class="n">S10</span><div><h4>Security incidents</h4>
+  <div class="q"><span class="n">S7</span><div><h4>Security incidents</h4>
     <p class="ctx"><b>Why we ask:</b> To set up incident response that fits your process and CERT-In's 6-hour reporting window.</p>
     <p class="ask">Whom should we notify first in a security incident? Is there an internal security operations team we should work with?</p></div></div>
 </section>
-
-<div class="close">
-  <h2>How we suggest we take this forward</h2>
-  <table>
-    <tr><th>Session</th><th>From DS Group</th><th>From Appinventiv</th></tr>
-    <tr><td><b>Functional</b> (90 min)</td><td>Security GM, a Site Security Manager, a supervisor</td><td>Solution lead, product / UX lead</td></tr>
-    <tr><td><b>Technical</b> (60 min)</td><td>IT infrastructure, data team, someone who knows the site equipment</td><td>Solution architect, mobile and cloud leads</td></tr>
-    <tr><td><b>Compliance &amp; Security</b> (60 min)</td><td>Information Security, Legal / Data Protection, HR</td><td>Security architect, solution lead</td></tr>
-  </table>
-  <p>If possible, we'd also value one night with your guards at the pilot site, to see a shift first-hand before we design it.</p>
-  <p style="margin:0"><b>Appinventiv · AI Patrol team</b></p>
-</div>
 
 <div class="foot">Confidential · Prepared by Appinventiv for DS Group · Figures are illustrative and use no DS Group data.</div>
 </div>
